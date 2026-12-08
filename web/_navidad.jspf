@@ -1,0 +1,114 @@
+<%--
+    Decoracion navideña (solo en diciembre; se enciende y apaga sola por la fecha del servidor).
+    Se incluye al final del <body> con  request.setAttribute("nv_modo", "login" | "dashboard");  <%@ include file="/_navidad.jspf" %>
+      - login     : nieve suave, gorro de Santa sobre el nombre ProMaNet, guirnalda de luces y saludo "Feliz Navidad".
+      - dashboard : gorro de Santa en el logo del menu, nieve unos segundos y ventana de saludo (una vez al dia por navegador).
+    Para ver la decoracion fuera de diciembre: agregar ?navidad=1 a la direccion. Para apagarla: ?navidad=0.
+    Para cambiar el periodo: editar la condicion de _nvOn (ahora: mes 12).
+    Variables con prefijo _nv por ser include estatico.
+--%>
+<%
+    boolean _nvOn = java.time.LocalDate.now().getMonthValue() == 12;
+    String _nvForzar = request.getParameter("navidad");
+    if ("1".equals(_nvForzar)) _nvOn = true; else if ("0".equals(_nvForzar)) _nvOn = false;
+    String _nvModo = "dashboard".equals(request.getAttribute("nv_modo")) ? "dashboard" : "login";
+    String _nvNombre = "";
+    if ("dashboard".equals(_nvModo) && session.getAttribute("nombre") != null) {
+        String _n = String.valueOf(session.getAttribute("nombre")).trim();
+        if (!_n.isEmpty()) { _n = _n.split("\\s+")[0]; _nvNombre = _n.substring(0, 1).toUpperCase() + _n.substring(1).toLowerCase(); }
+    }
+    if (_nvOn) {
+%>
+<style>
+    .nv-hat { position:absolute; width:30px; height:30px; pointer-events:none; z-index:5; transform:rotate(-16deg); filter:drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+    .nv-nieve { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:1996; transition:opacity 1.2s; }
+    .nv-luces { position:fixed; top:0; left:0; right:0; height:22px; z-index:1995; pointer-events:none; display:flex; justify-content:space-around; overflow:hidden;
+                background:linear-gradient(#0000,#0000); }
+    .nv-luces::before { content:''; position:absolute; top:3px; left:0; right:0; height:2px; background:#2f4f2f; opacity:.55; }
+    .nv-luces i { position:relative; top:3px; width:9px; height:13px; border-radius:50% 50% 50% 50% / 40% 40% 60% 60%; display:block; animation:nvParpadeo 1.6s infinite; box-shadow:0 0 8px 1px currentColor; }
+    .nv-luces i:nth-child(4n+1) { background:#e63946; color:#e63946; animation-delay:0s; }
+    .nv-luces i:nth-child(4n+2) { background:#2dce89; color:#2dce89; animation-delay:.4s; }
+    .nv-luces i:nth-child(4n+3) { background:#ffd166; color:#ffd166; animation-delay:.8s; }
+    .nv-luces i:nth-child(4n+4) { background:#4cc9f0; color:#4cc9f0; animation-delay:1.2s; }
+    @keyframes nvParpadeo { 0%,100% { opacity:1; } 50% { opacity:.35; } }
+    .nv-saludo-login { color:#d62828; font-weight:700; margin:0 0 6px; }
+    .nv-overlay { position:fixed; inset:0; z-index:1997; background:rgba(15,40,25,.55); display:flex; align-items:center; justify-content:center; padding:16px; }
+    .nv-caja { background:#fff; border-radius:16px; max-width:440px; width:100%; padding:28px 24px 24px; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.35); border-top:6px solid #d62828; position:relative; }
+    .nv-caja h3 { margin:10px 0 6px; font-weight:700; color:#1b4332; }
+    .nv-caja p { color:#67748e; margin:0 0 18px; }
+    @media (prefers-reduced-motion: reduce) { .nv-luces i { animation:none; } }
+</style>
+<script>
+(function () {
+    var MODO = '<%= _nvModo %>', NOMBRE = '<%= _nvNombre.replace("\\", "").replace("'", "").replace("<", "") %>';
+    var reducir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // ---- gorro de Santa (SVG en linea) sobre el logo / nombre
+    function gorro(destino, ancho, izq, arriba) {
+        if (!destino) return;
+        if (getComputedStyle(destino).position === 'static') destino.style.position = 'relative';
+        var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        s.setAttribute('viewBox', '0 0 64 64'); s.setAttribute('class', 'nv-hat');
+        s.style.width = ancho + 'px'; s.style.height = ancho + 'px'; s.style.left = izq + 'px'; s.style.top = arriba + 'px';
+        s.innerHTML = '<path d="M7 47 C9 22 26 8 47 13 C42 22 45 36 58 47 Z" fill="#d62828"/>' +
+                      '<path d="M7 47 C9 22 26 8 47 13 C41 21 38 30 40 47 Z" fill="#b71c1c" opacity=".35"/>' +
+                      '<rect x="3" y="44" width="58" height="13" rx="6.5" fill="#fff"/>' +
+                      '<circle cx="51" cy="13" r="7.5" fill="#fff"/>';
+        destino.appendChild(s);
+    }
+
+    // ---- nieve (canvas); duracion en ms (0 = continua)
+    function nieve(duracionMs) {
+        if (reducir) return;
+        var c = document.createElement('canvas'); c.className = 'nv-nieve'; document.body.appendChild(c);
+        var x = c.getContext('2d'), w, h, n = window.innerWidth < 700 ? 40 : 90, copos = [];
+        function medir() { w = c.width = window.innerWidth; h = c.height = window.innerHeight; }
+        medir(); window.addEventListener('resize', medir);
+        for (var i = 0; i < n; i++) copos.push({x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * 2.6, v: .4 + Math.random() * 1.1, d: Math.random() * Math.PI * 2});
+        var fin = duracionMs ? Date.now() + duracionMs : 0, vivo = true, t = 0;
+        (function frame() {
+            if (!vivo) return;
+            x.clearRect(0, 0, w, h); t += .01;
+            x.fillStyle = 'rgba(255,255,255,.92)'; x.shadowColor = 'rgba(120,150,200,.6)'; x.shadowBlur = 3;
+            copos.forEach(function (f) {
+                f.y += f.v; f.x += Math.sin(t + f.d) * .5;
+                if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
+                x.beginPath(); x.arc(f.x, f.y, f.r, 0, 7); x.fill();
+            });
+            if (fin && Date.now() > fin) { c.style.opacity = 0; vivo = false; setTimeout(function () { if (c.parentNode) c.parentNode.removeChild(c); }, 1400); return; }
+            requestAnimationFrame(frame);
+        })();
+    }
+
+    function listo(fn) { if (document.readyState !== 'loading') fn(); else document.addEventListener('DOMContentLoaded', fn); }
+
+    listo(function () {
+        if (MODO === 'login') {
+            gorro(document.querySelector('.navbar-brand'), 34, -14, -19);
+            var ln = document.createElement('div'); ln.className = 'nv-luces'; for (var i = 0; i < 34; i++) ln.appendChild(document.createElement('i')); document.body.appendChild(ln);
+            var h = document.querySelector('.card-header h4');
+            if (h) { var p = document.createElement('p'); p.className = 'nv-saludo-login'; p.innerHTML = '&#127876; &iexcl;Feliz Navidad!'; h.parentNode.insertBefore(p, h); }
+            nieve(0);
+        } else {
+            var logo = document.querySelector('#sidenav-main .navbar-brand-img');
+            if (logo) { var a = logo.parentNode; if (getComputedStyle(a).position === 'static') a.style.position = 'relative'; gorro(a, 26, -10, -12); }
+            // saludo: una vez al dia por navegador
+            var hoy = new Date(), clave = 'promanet_navidad_' + hoy.getFullYear() + '-' + (hoy.getMonth() + 1) + '-' + hoy.getDate(), visto = false;
+            try { visto = !!localStorage.getItem(clave); } catch (e) { }
+            if (!visto) {
+                try { localStorage.setItem(clave, '1'); } catch (e) { }
+                var ov = document.createElement('div'); ov.className = 'nv-overlay';
+                ov.innerHTML = '<div class="nv-caja"><div style="font-size:54px;line-height:1">&#127876;</div>' +
+                    '<h3>&iexcl;Feliz Navidad' + (NOMBRE ? ', ' + NOMBRE : '') + '!</h3>' +
+                    '<p>Desde el equipo de Sistemas te deseamos una Navidad llena de paz y un pr&oacute;spero A&ntilde;o Nuevo.</p>' +
+                    '<button type="button" class="btn bg-gradient-success text-white mb-0">&iexcl;Gracias! &#127873;</button></div>';
+                document.body.appendChild(ov);
+                var cerrar = function () { if (ov.parentNode) ov.parentNode.removeChild(ov); };
+                ov.querySelector('button').onclick = cerrar; ov.addEventListener('click', function (e) { if (e.target === ov) cerrar(); });
+                nieve(14000);
+            }
+        }
+    });
+})();
+</script>
+<% } %>

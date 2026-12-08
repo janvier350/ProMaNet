@@ -163,6 +163,7 @@
   <script async defer src="https://buttons.github.io/buttons.js"></script>
   <!-- Control Center for Soft Dashboard: parallax effects, scripts for the example pages etc -->
   <script src="assets/js/argon-dashboard.min.js?v=2.0.4"></script>
+  <% request.setAttribute("nv_modo", "login"); %><%@ include file="/_navidad.jspf" %>
 
   <!-- Modal: Aviso de Privacidad y Protección de Datos Personales -->
   <div class="modal fade" id="modalProteccionDatos" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="modalProteccionDatosLabel" aria-hidden="true">

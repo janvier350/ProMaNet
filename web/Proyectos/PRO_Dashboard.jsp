@@ -2361,6 +2361,7 @@ String compania = (String) session.getAttribute("compania");
 </div>
 <% } %>
 
+<% request.setAttribute("nv_modo", "dashboard"); %><%@ include file="/_navidad.jspf" %>
 </body>
 
 </html>
