@@ -16,4 +16,11 @@
         <servlet-name>INV_MensajeServlet</servlet-name>
         <url-pattern>/INV_MensajeServlet</url-pattern>
     </servlet-mapping>
+    <!-- Guirnalda de luces navideña (solo diciembre) en todas las paginas; ver /_navidad_luces.jspf. Borrar este bloque para quitarla. -->
+    <jsp-config>
+        <jsp-property-group>
+            <url-pattern>*.jsp</url-pattern>
+            <include-coda>/_navidad_luces.jspf</include-coda>
+        </jsp-property-group>
+    </jsp-config>
 </web-app>

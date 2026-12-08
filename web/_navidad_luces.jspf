@@ -1,0 +1,35 @@
+<%--
+    GUIRNALDA DE LUCES NAVIDEÑA EN TODAS LAS PAGINAS (solo diciembre).
+    Se agrega sola al final de cada JSP mediante <include-coda> en WEB-INF/web.xml: no hay que tocar cada pagina.
+    Solo se escribe cuando la respuesta es una pagina web normal: se omiten JSON, CSV, PDF, descargas, redirecciones y
+    llamadas fetch/AJAX (que piden */* y no text/html). Si algo falla, no pasa nada: se ignora en silencio.
+    Fuera de diciembre no emite nada. ?navidad=1 la fuerza, ?navidad=0 la apaga. Para quitarla por completo: borrar el
+    bloque <jsp-config> de web.xml. Las variables llevan prefijo _nvl porque el coda comparte alcance con la pagina.
+--%>
+<%
+    try {
+        boolean _nvlOn = java.time.LocalDate.now().getMonthValue() == 12;
+        String _nvlForzar = request.getParameter("navidad");
+        if ("1".equals(_nvlForzar)) _nvlOn = true; else if ("0".equals(_nvlForzar)) _nvlOn = false;
+        String _nvlTipo = response.getContentType();
+        String _nvlAccept = request.getHeader("Accept");
+        int _nvlEstado = response.getStatus();
+        if (_nvlOn && _nvlTipo != null && _nvlTipo.toLowerCase().startsWith("text/html")
+                && _nvlAccept != null && _nvlAccept.contains("text/html") && _nvlEstado >= 200 && _nvlEstado < 300) {
+            out.print("<style>"
+                + ".nv-luces{position:fixed;top:0;left:0;right:0;height:22px;z-index:1995;pointer-events:none;display:flex;justify-content:space-around;overflow:hidden}"
+                + ".nv-luces::before{content:'';position:absolute;top:3px;left:0;right:0;height:2px;background:#2f4f2f;opacity:.55}"
+                + ".nv-luces i{position:relative;top:3px;width:9px;height:13px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;display:block;animation:nvParpadeo 1.6s infinite;box-shadow:0 0 8px 1px currentColor}"
+                + ".nv-luces i:nth-child(4n+1){background:#e63946;color:#e63946;animation-delay:0s}"
+                + ".nv-luces i:nth-child(4n+2){background:#2dce89;color:#2dce89;animation-delay:.4s}"
+                + ".nv-luces i:nth-child(4n+3){background:#ffd166;color:#ffd166;animation-delay:.8s}"
+                + ".nv-luces i:nth-child(4n+4){background:#4cc9f0;color:#4cc9f0;animation-delay:1.2s}"
+                + "@keyframes nvParpadeo{0%,100%{opacity:1}50%{opacity:.35}}"
+                + "@media (prefers-reduced-motion:reduce){.nv-luces i{animation:none}}"
+                + "</style><script>(function(){function p(){if(document.getElementById('nv-luces')||!document.body)return;"
+                + "var d=document.createElement('div');d.id='nv-luces';d.className='nv-luces';"
+                + "var n=Math.max(18,Math.round(window.innerWidth/42));for(var i=0;i<n;i++)d.appendChild(document.createElement('i'));document.body.appendChild(d);}"
+                + "if(document.readyState!=='loading')p();else document.addEventListener('DOMContentLoaded',p);})();</script>");
+        }
+    } catch (Throwable _nvlIgnorar) { /* decoracion: nunca debe romper una pagina */ }
+%>

@@ -1,7 +1,8 @@
 <%--
     Decoracion navideña (solo en diciembre; se enciende y apaga sola por la fecha del servidor).
     Se incluye al final del <body> con  request.setAttribute("nv_modo", "login" | "dashboard");  <%@ include file="/_navidad.jspf" %>
-      - login     : nieve suave, gorro de Santa sobre el nombre ProMaNet, guirnalda de luces y saludo "Feliz Navidad".
+      - login     : nieve suave, gorro de Santa sobre el nombre ProMaNet y saludo "Feliz Navidad" (la guirnalda de luces
+                    de todas las paginas la pone _navidad_luces.jspf, incluida la del login).
       - dashboard : gorro de Santa en el logo del menu, nieve unos segundos y ventana de saludo (una vez al dia por navegador).
     Para ver la decoracion fuera de diciembre: agregar ?navidad=1 a la direccion. Para apagarla: ?navidad=0.
     Para cambiar el periodo: editar la condicion de _nvOn (ahora: mes 12).
@@ -22,22 +23,12 @@
 <style>
     .nv-hat { position:absolute; width:30px; height:30px; pointer-events:none; z-index:5; transform:rotate(-16deg); filter:drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
     .nv-nieve { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:1996; transition:opacity 1.2s; }
-    .nv-luces { position:fixed; top:0; left:0; right:0; height:22px; z-index:1995; pointer-events:none; display:flex; justify-content:space-around; overflow:hidden;
-                background:linear-gradient(#0000,#0000); }
-    .nv-luces::before { content:''; position:absolute; top:3px; left:0; right:0; height:2px; background:#2f4f2f; opacity:.55; }
-    .nv-luces i { position:relative; top:3px; width:9px; height:13px; border-radius:50% 50% 50% 50% / 40% 40% 60% 60%; display:block; animation:nvParpadeo 1.6s infinite; box-shadow:0 0 8px 1px currentColor; }
-    .nv-luces i:nth-child(4n+1) { background:#e63946; color:#e63946; animation-delay:0s; }
-    .nv-luces i:nth-child(4n+2) { background:#2dce89; color:#2dce89; animation-delay:.4s; }
-    .nv-luces i:nth-child(4n+3) { background:#ffd166; color:#ffd166; animation-delay:.8s; }
-    .nv-luces i:nth-child(4n+4) { background:#4cc9f0; color:#4cc9f0; animation-delay:1.2s; }
-    @keyframes nvParpadeo { 0%,100% { opacity:1; } 50% { opacity:.35; } }
     .nv-saludo-login { color:#d62828; font-weight:700; margin:0 0 6px; }
     .nv-overlay { position:fixed; inset:0; z-index:1997; background:rgba(15,40,25,.55); display:flex; align-items:center; justify-content:center; padding:16px; }
     .nv-caja { background:#fff; border-radius:16px; max-width:440px; width:100%; padding:28px 24px 24px; text-align:center; box-shadow:0 20px 60px rgba(0,0,0,.35); border-top:6px solid #d62828; position:relative; }
     .nv-caja h3 { margin:10px 0 6px; font-weight:700; color:#1b4332; }
     .nv-caja p { color:#67748e; margin:0 0 18px; }
-    @media (prefers-reduced-motion: reduce) { .nv-luces i { animation:none; } }
-</style>
+    </style>
 <script>
 (function () {
     var MODO = '<%= _nvModo %>', NOMBRE = '<%= _nvNombre.replace("\\", "").replace("'", "").replace("<", "") %>';
@@ -85,7 +76,6 @@
     listo(function () {
         if (MODO === 'login') {
             gorro(document.querySelector('.navbar-brand'), 34, -14, -19);
-            var ln = document.createElement('div'); ln.className = 'nv-luces'; for (var i = 0; i < 34; i++) ln.appendChild(document.createElement('i')); document.body.appendChild(ln);
             var h = document.querySelector('.card-header h4');
             if (h) { var p = document.createElement('p'); p.className = 'nv-saludo-login'; p.innerHTML = '&#127876; &iexcl;Feliz Navidad!'; h.parentNode.insertBefore(p, h); }
             nieve(0);
