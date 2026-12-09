@@ -314,6 +314,8 @@
                 links.add(new String[]{"fas fa-users-gear", "Configurar empleados", ctx + "/Vacaciones/VAC_ConfigUsuarios.jsp"});
                 links.add(new String[]{"fas fa-cake-candles", "Cumplea&ntilde;os", ctx + "/Vacaciones/VAC_Cumpleanos.jsp"});
             }
+            if (!COMUN.PermisoHelper.tiene(session, "VACACIONES_CONFIGURAR") && COMUN.PermisoHelper.tiene(session, "CUMPLE_ARTE_GESTIONAR"))
+                links.add(new String[]{"fas fa-cake-candles", "Arte de cumplea&ntilde;os", ctx + "/Vacaciones/VAC_Cumpleanos.jsp"});
             if (COMUN.PermisoHelper.tiene(session, "NOVEDADES_GESTIONAR")) links.add(new String[]{"fas fa-bullhorn", "Novedades", ctx + "/Proyectos/PRO_Novedades.jsp"});
             if (COMUN.PermisoHelper.tiene(session, "CONTROL_GESTIONAR")) {
                 links.add(new String[]{"fas fa-calendar-day", "Fecha de corte (Control)", ctx + "/Control/ADM_Asignar_Fecha_Corte_Anticipos.jsp"});

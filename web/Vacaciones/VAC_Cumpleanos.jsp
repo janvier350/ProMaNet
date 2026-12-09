@@ -1,7 +1,7 @@
 <%--
     Document   : VAC_Cumpleanos
     Dia y mes de cumpleanos por usuario (sin anio). Alimenta la tarjeta "Cumpleanos" del dashboard.
-    Permiso: VACACIONES_CONFIGURAR. Cada gestor ve a los empleados de su grupo; el administrador global, a todos.
+    Permiso: VACACIONES_CONFIGURAR (o CUMPLE_ARTE_GESTIONAR para Marketing/Tecnologia, que ven a todos). Cada gestor ve a los empleados de su grupo; el administrador global, a todos.
 --%>
 <%@page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8"%>
 <%@page import="java.sql.*"%>
@@ -12,7 +12,10 @@
 %>
 <%
     if (session.getAttribute("usuario") == null || session.isNew()) { response.sendRedirect("../sesionExpirada.jsp"); return; }
-    if (!COMUN.PermisoHelper.tiene(session, "VACACIONES_CONFIGURAR")) { response.sendRedirect("../sesionInvalida.jsp"); return; }
+    // Marketing / Tecnologia (CUMPLE_ARTE_GESTIONAR) ven a todos los empleados; los gestores de vacaciones, solo a su grupo.
+    boolean cumpleTodos = COMUN.PermisoHelper.tiene(session, "CUMPLE_ARTE_GESTIONAR");
+    if (!cumpleTodos && !COMUN.PermisoHelper.tiene(session, "VACACIONES_CONFIGURAR")) { response.sendRedirect("../sesionInvalida.jsp"); return; }
+    boolean verVacaciones = COMUN.PermisoHelper.tiene(session, "VACACIONES_CONFIGURAR");
     request.setCharacterEncoding("UTF-8");
     String msg = null, err = null;
 
@@ -22,7 +25,7 @@
                 "LEFT JOIN ADM_DEPARTAMENTO d ON d.ID_DEPARTAMENTO = u.ID_ADM_DEPARTAMENTO " +
                 "LEFT JOIN VAC_CONFIG_USUARIO vc ON vc.ID_USUARIO = u.IDUSUARIO " +
                 "LEFT JOIN USUARIO_CUMPLE c ON c.ID_USUARIO = u.IDUSUARIO " +
-                "WHERE u.ESTADO = 'a' " + VACACIONES.VAC_Alcance.filtroSql(session, cn, "vc.ID_GRUPO") +
+                "WHERE u.ESTADO = 'a' " + (cumpleTodos ? "" : VACACIONES.VAC_Alcance.filtroSql(session, cn, "vc.ID_GRUPO")) +
                 "ORDER BY u.APELLIDOS, u.NOMBRE";
         List<Object[]> lista = new ArrayList<>();
         try (PreparedStatement st = cn.prepareStatement(sqlLista); ResultSet rs = st.executeQuery()) {
@@ -84,7 +87,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
 </head>
 <body class="bg-light"><div class="container py-4" style="max-width:1100px">
-<a href="VAC_Dashboard.jsp" class="small">&larr; Volver a Vacaciones</a>
+<% if (verVacaciones) { %><a href="VAC_Dashboard.jsp" class="small">&larr; Volver a Vacaciones</a>
+<% } else { %><a href="../Proyectos/PRO_Dashboard.jsp" class="small">&larr; Volver a Mi d&iacute;a</a><% } %>
 <h4 class="mt-2">Cumplea&ntilde;os de los empleados</h4>
 <p class="text-muted">D&iacute;a y mes (sin a&ntilde;o). Todos los usuarios ven en su dashboard los cumplea&ntilde;os de los pr&oacute;ximos 30 d&iacute;as. Para dejar a alguien sin cumplea&ntilde;os, deja ambos campos vac&iacute;os.
 Sin fecha: <b><%= sin %></b> de <%= lista.size() %>.</p>

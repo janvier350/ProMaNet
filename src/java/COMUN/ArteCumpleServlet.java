@@ -20,7 +20,7 @@ import org.json.JSONObject;
  *   GET  ?info=N    -> JSON {mes, dia, tiene, bytes}
  *   POST multipart  archivo [+ idUsuario]  -> guarda el arte del usuario; sin idUsuario queda temporal en la sesion (alta de usuario)
  *   POST accion=cumple (idUsuario, mes, dia) | quitar (idUsuario) | quitarTemp | prueba (idUsuario: envia el arte solo al correo de quien pide)
- * Permiso: USUARIOS_GESTIONAR, o VACACIONES_CONFIGURAR sobre empleados de su grupo (como Vacaciones > Cumpleanos).
+ * Permiso: USUARIOS_GESTIONAR, CUMPLE_ARTE_GESTIONAR (Marketing/Tecnologia, todos los empleados), o VACACIONES_CONFIGURAR sobre empleados de su grupo (como Vacaciones > Cumpleanos).
  */
 @WebServlet(name = "ArteCumple", urlPatterns = {"/ArteCumple"})
 @MultipartConfig(maxFileSize = 8 * 1024 * 1024, maxRequestSize = 9 * 1024 * 1024)
@@ -29,7 +29,7 @@ public class ArteCumpleServlet extends HttpServlet {
     static final String SESION_TEMP = "arteCumpleTemp";
 
     private static boolean puede(HttpSession s, Connection cn, Integer idUsuario) {
-        if (PermisoHelper.tiene(s, "USUARIOS_GESTIONAR")) return true;
+        if (PermisoHelper.tiene(s, "USUARIOS_GESTIONAR") || PermisoHelper.tiene(s, "CUMPLE_ARTE_GESTIONAR")) return true;
         if (idUsuario == null) return false;
         return PermisoHelper.tiene(s, "VACACIONES_CONFIGURAR") && VACACIONES.VAC_Alcance.puedeSobre(s, cn, idUsuario);
     }
