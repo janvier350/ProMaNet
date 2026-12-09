@@ -46,6 +46,11 @@ public class AnticiposAviso {
     }
 
     public static int enviar(String modulo, LocalDate corte, String firmante, String rutaFirma) throws Exception {
+        return enviar(modulo, corte, LocalDate.now(), firmante, rutaFirma);
+    }
+
+    /** Igual, indicando la fecha de apertura que dira el correo (para reenviar un aviso que no salio en su momento). */
+    public static int enviar(String modulo, LocalDate corte, LocalDate apertura, String firmante, String rutaFirma) throws Exception {
         if (!Servlets.MailConfig.SMTP_HABILITADO) return 0;
         String permiso = MODULO_AUDITORIA.equals(modulo) ? "ANTICIPOS_AUD_ACCESO" : "CONTROL_ACCESO";
         List<String> correos = destinatarios(permiso, MODULO_AUDITORIA.equals(modulo) ? null : "ANTICIPOS_AUD_ACCESO");
@@ -53,11 +58,11 @@ public class AnticiposAviso {
         if (prueba != null && !prueba.isEmpty()) {   // modo prueba: solo a esa direccion
             System.out.println("AnticiposAviso[" + modulo + "]: MODO PRUEBA, el aviso iria a " + correos.size() + " usuarios; se envia solo a " + prueba);
             correos = java.util.Collections.singletonList(prueba);
-            return enviarA(correos, corte, firmante, rutaFirma, "[PRUEBA] ");
+            return enviarA(correos, corte, apertura, firmante, rutaFirma, "[PRUEBA] ");
         }
         if (correos.isEmpty()) return 0;
 
-        return enviarA(correos, corte, firmante, rutaFirma);
+        return enviarA(correos, corte, apertura, firmante, rutaFirma, "");
     }
 
     /** Envia el aviso a una lista concreta de correos (lo usa tambien la pagina de prueba). Lanza la excepcion real si falla. */
@@ -66,7 +71,10 @@ public class AnticiposAviso {
     }
 
     public static int enviarA(List<String> correos, LocalDate corte, String firmante, String rutaFirma, String prefijoAsunto) throws Exception {
-        LocalDate apertura = LocalDate.now();
+        return enviarA(correos, corte, LocalDate.now(), firmante, rutaFirma, prefijoAsunto);
+    }
+
+    public static int enviarA(List<String> correos, LocalDate corte, LocalDate apertura, String firmante, String rutaFirma, String prefijoAsunto) throws Exception {
         byte[] firma = null;   // imagen de firma (Latinconsulting); si no se encuentra, el correo sale sin ella
         try { if (rutaFirma != null) firma = java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(rutaFirma)); } catch (Exception e) { firma = null; }
         String html = construirHtml(corte, apertura, firmante, firma != null);

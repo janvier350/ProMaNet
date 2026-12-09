@@ -22,6 +22,25 @@
             errorTxt = sw.toString();
         }
     }
+    // Reenvio del aviso de apertura (por si no salio al registrar la fecha de corte): usa la fecha de corte vigente del modulo.
+    String resultadoReenvio = null, errorReenvio = null;
+    if ("POST".equalsIgnoreCase(request.getMethod()) && "reenviar".equals(request.getParameter("accion"))) {
+        String mod = "AUD".equals(request.getParameter("modulo")) ? "AUD" : "CTRL";
+        boolean permiso = COMUN.PermisoHelper.tiene(session, "AUD".equals(mod) ? "ANTICIPOS_AUD_GESTIONAR" : "CONTROL_GESTIONAR");
+        try {
+            if (!permiso) throw new IllegalArgumentException("No tienes permiso para reenviar el aviso de ese m\u00f3dulo.");
+            java.time.LocalDate corte = null;
+            try (java.sql.Connection cnR = Servlets.Conexion.getConnection();
+                 java.sql.PreparedStatement stR = cnR.prepareStatement("SELECT FECHA_CORTE FROM (SELECT FECHA_CORTE FROM " + ("AUD".equals(mod) ? "AUD" : "CTRL") + "_FECHA_CORTE_ANTICIPO WHERE ESTADO = 'A' ORDER BY FECHA_CORTE DESC) WHERE ROWNUM = 1");
+                 java.sql.ResultSet rsR = stR.executeQuery()) { if (rsR.next()) corte = rsR.getDate(1).toLocalDate(); }
+            if (corte == null) throw new IllegalArgumentException("No hay una fecha de corte vigente en ese m\u00f3dulo.");
+            java.time.LocalDate apertura = java.time.LocalDate.parse(request.getParameter("apertura"));
+            int n = COMUN.AnticiposAviso.enviar(mod, corte, apertura, COMUN.AnticiposAviso.firmante(session), application.getRealPath("/assets/img/promanet/firma_correo.png"));
+            resultadoReenvio = n > 0 ? "Aviso de " + ("AUD".equals(mod) ? "Auditor\u00eda" : "Control") + " reenviado: " + n + " destinatario(s). Fecha de apertura en el texto: " + apertura + ", cierre: " + corte + "."
+                                     : "No se envi\u00f3: el SMTP est\u00e1 deshabilitado o no hay usuarios con acceso al m\u00f3dulo.";
+        } catch (IllegalArgumentException | java.time.format.DateTimeParseException e) { errorReenvio = e.getMessage() == null ? "Revisa la fecha de apertura." : e.getMessage(); }
+        catch (Throwable t) { java.io.StringWriter sw = new java.io.StringWriter(); t.printStackTrace(new java.io.PrintWriter(sw)); errorReenvio = sw.toString(); }
+    }
     List<String> rAud = new ArrayList<>(), rCtrl = new ArrayList<>(); String errDest = null;
     try { rAud = COMUN.AnticiposAviso.destinatarios("ANTICIPOS_AUD_ACCESO"); rCtrl = COMUN.AnticiposAviso.destinatarios("CONTROL_ACCESO", "ANTICIPOS_AUD_ACCESO"); }
     catch (Throwable t) { errDest = String.valueOf(t); }
@@ -67,5 +86,21 @@
 </form>
 <% if (resultado != null) { %><div class="alert alert-info mt-3 mb-0"><%= resultado %></div><% } %>
 <% if (errorTxt != null) { %><div class="alert alert-danger mt-3 mb-0"><b>Error al enviar:</b><pre class="mb-0 small" style="white-space:pre-wrap"><%= errorTxt.replace("<","&lt;") %></pre></div><% } %>
+</div></div>
+<div class="card mb-3"><div class="card-body">
+<h6>4. Reenviar el aviso de apertura</h6>
+<p class="small text-muted">Si al registrar la fecha de corte el correo no sali&oacute;, puedes enviarlo ahora a los usuarios del m&oacute;dulo, con la fecha de corte vigente como cierre. Respeta el modo prueba. &Uacute;salo una sola vez.</p>
+<% if (resultadoReenvio != null) { %><div class="alert alert-info py-2"><%= resultadoReenvio %></div><% } %>
+<% if (errorReenvio != null) { %><div class="alert alert-danger py-2"><pre class="mb-0 small" style="white-space:pre-wrap"><%= errorReenvio.replace("<", "&lt;") %></pre></div><% } %>
+<form method="post" class="row g-2 align-items-end" onsubmit="return confirm('¿Enviar ahora el aviso de apertura a los usuarios del módulo?');">
+  <input type="hidden" name="accion" value="reenviar">
+  <div class="col-sm-4"><label class="form-label small mb-0">M&oacute;dulo</label>
+    <select name="modulo" class="form-select">
+      <% if (COMUN.PermisoHelper.tiene(session, "ANTICIPOS_AUD_GESTIONAR")) { %><option value="AUD">Auditor&iacute;a (<%= rAud.size() %> usuarios)</option><% } %>
+      <% if (COMUN.PermisoHelper.tiene(session, "CONTROL_GESTIONAR")) { %><option value="CTRL">Control (<%= rCtrl.size() %> usuarios)</option><% } %>
+    </select></div>
+  <div class="col-sm-4"><label class="form-label small mb-0">Fecha de apertura que dir&aacute; el correo</label><input type="date" name="apertura" class="form-control" value="<%= java.time.LocalDate.now() %>" required></div>
+  <div class="col-sm-4"><button class="btn btn-danger w-100">Reenviar aviso</button></div>
+</form>
 </div></div>
 </div></body></html>
