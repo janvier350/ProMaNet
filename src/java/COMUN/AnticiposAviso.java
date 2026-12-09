@@ -53,7 +53,7 @@ public class AnticiposAviso {
     public static int enviar(String modulo, LocalDate corte, LocalDate apertura, String firmante, String rutaFirma) throws Exception {
         if (!Servlets.MailConfig.SMTP_HABILITADO) return 0;
         String permiso = MODULO_AUDITORIA.equals(modulo) ? "ANTICIPOS_AUD_ACCESO" : "CONTROL_ACCESO";
-        List<String> correos = destinatarios(permiso, MODULO_AUDITORIA.equals(modulo) ? null : "ANTICIPOS_AUD_ACCESO");
+        List<String> correos = MODULO_AUDITORIA.equals(modulo) ? destinatarios(permiso) : destinatariosControl();
         String prueba = Servlets.MailConfig.ANTICIPOS_AVISO_PRUEBA;
         if (prueba != null && !prueba.isEmpty()) {   // modo prueba: solo a esa direccion
             System.out.println("AnticiposAviso[" + modulo + "]: MODO PRUEBA, el aviso iria a " + correos.size() + " usuarios; se envia solo a " + prueba);
@@ -83,6 +83,59 @@ public class AnticiposAviso {
     }
 
     public static List<String> destinatarios(String permiso) throws Exception { return destinatarios(permiso, null); }
+
+    /** Cuentas genericas (no son una persona): nunca reciben el aviso. */
+    private static final String[] GENERICOS = {"info", "recepcion", "presidencia", "soporte", "noreply", "no-reply",
+        "contacto", "admin", "administracion", "gerencia", "ventas", "contabilidad", "secretaria"};
+
+    private static boolean esGenerico(String correo) {
+        String local = correo.substring(0, correo.indexOf('@')).toLowerCase();
+        for (String g : GENERICOS) if (local.equals(g)) return true;
+        return false;
+    }
+
+    /**
+     * Audiencia exacta del aviso de Control: usuario activo, con acceso a Control (CONTROL_ACCESO), sin acceso a
+     * Auditoria, con sueldo registrado (sin sueldo no puede solicitar anticipo) y con un correo personal valido.
+     * Un solo correo por persona (el primero valido que no sea generico). Cada fila: {usuario, correo o "", motivo
+     * de exclusion o "" si recibe el aviso}.
+     */
+    public static List<String[]> detalleControl() throws Exception {
+        List<String[]> out = new ArrayList<>();
+        Set<String> vistos = new LinkedHashSet<>();
+        try (Connection cn = Conexion.getConnection()) {
+            if (cn == null) return out;
+            try (PreparedStatement st = cn.prepareStatement(
+                    "SELECT u.IDUSUARIO, u.IDROL, u.EMAIL, d.DEPARTAMENTO, u.NOMBRE, u.APELLIDOS, NVL(u.SUELDO,0) FROM USUARIO u " +
+                    "LEFT JOIN ADM_DEPARTAMENTO d ON d.ID_DEPARTAMENTO = u.ID_ADM_DEPARTAMENTO " +
+                    "WHERE u.ESTADO = 'a' ORDER BY u.NOMBRE, u.APELLIDOS");
+                 ResultSet rs = st.executeQuery()) {
+                while (rs.next()) {
+                    Set<String> perm = PermisoHelper.cargarPermisos(rs.getInt(1), rs.getInt(2), rs.getString(4));
+                    if (!perm.contains("CONTROL_ACCESO")) continue;   // no usa el modulo: ni se lista
+                    String nombre = ((rs.getString(5) == null ? "" : rs.getString(5)) + " " + (rs.getString(6) == null ? "" : rs.getString(6))).trim();
+                    if (perm.contains("ANTICIPOS_AUD_ACCESO")) { out.add(new String[]{nombre, "", "usa Auditor\u00eda"}); continue; }
+                    if (rs.getDouble(7) <= 0) { out.add(new String[]{nombre, "", "sin sueldo registrado"}); continue; }
+                    String elegido = null, e = rs.getString(3);
+                    if (e != null) for (String c : e.split("[,;\\s]+")) {
+                        c = c.trim();
+                        if (c.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+") && !esGenerico(c)) { elegido = c; break; }
+                    }
+                    if (elegido == null) { out.add(new String[]{nombre, "", "sin correo personal v\u00e1lido"}); continue; }
+                    if (!vistos.add(elegido.toLowerCase())) { out.add(new String[]{nombre, elegido, "correo repetido"}); continue; }
+                    out.add(new String[]{nombre, elegido, ""});
+                }
+            }
+        }
+        return out;
+    }
+
+    /** Correos que reciben el aviso de Control (ver detalleControl). */
+    public static List<String> destinatariosControl() throws Exception {
+        List<String> l = new ArrayList<>();
+        for (String[] f : detalleControl()) if (f[2].isEmpty()) l.add(f[1]);
+        return l;
+    }
 
     /** Usuarios con "permiso" y, si se indica, SIN "excluirSiTiene" (quien usa el modulo de Auditoria no usa el de Control). */
     public static List<String> destinatarios(String permiso, String excluirSiTiene) throws Exception {

@@ -41,8 +41,8 @@
         } catch (IllegalArgumentException | java.time.format.DateTimeParseException e) { errorReenvio = e.getMessage() == null ? "Revisa la fecha de apertura." : e.getMessage(); }
         catch (Throwable t) { java.io.StringWriter sw = new java.io.StringWriter(); t.printStackTrace(new java.io.PrintWriter(sw)); errorReenvio = sw.toString(); }
     }
-    List<String> rAud = new ArrayList<>(), rCtrl = new ArrayList<>(); String errDest = null;
-    try { rAud = COMUN.AnticiposAviso.destinatarios("ANTICIPOS_AUD_ACCESO"); rCtrl = COMUN.AnticiposAviso.destinatarios("CONTROL_ACCESO", "ANTICIPOS_AUD_ACCESO"); }
+    List<String> rAud = new ArrayList<>(), rCtrl = new ArrayList<>(); List<String[]> dCtrl = new ArrayList<>(); String errDest = null;
+    try { rAud = COMUN.AnticiposAviso.destinatarios("ANTICIPOS_AUD_ACCESO"); dCtrl = COMUN.AnticiposAviso.detalleControl(); for (String[] f : dCtrl) if (f[2].isEmpty()) rCtrl.add(f[1]); }
     catch (Throwable t) { errDest = String.valueOf(t); }
     String firmaPath = application.getRealPath("/assets/img/promanet/firma_correo.png");
 %>
@@ -74,8 +74,11 @@
 <% if (errDest != null) { %><div class="alert alert-danger"><%= errDest %></div><% } %>
 <p class="mb-1"><b>Auditor&iacute;a</b> (permiso ANTICIPOS_AUD_ACCESO): <%= rAud.size() %> usuarios con correo v&aacute;lido</p>
 <small class="text-muted d-block mb-2"><%= String.join(", ", rAud) %></small>
-<p class="mb-1"><b>Control</b> (permiso CONTROL_ACCESO, sin quienes usan Auditor&iacute;a): <%= rCtrl.size() %> usuarios con correo v&aacute;lido</p>
-<small class="text-muted"><%= String.join(", ", rCtrl) %></small>
+<p class="mb-1"><b>Control</b> (acceso a Control, con sueldo, sin Auditor&iacute;a, un correo por persona): <%= rCtrl.size() %> usuarios recibir&aacute;n el aviso</p>
+<small class="text-muted d-block mb-2"><%= String.join(", ", rCtrl) %></small>
+<% int nEx = 0; for (String[] f : dCtrl) if (!f[2].isEmpty()) nEx++; %>
+<% if (nEx > 0) { %><details class="mb-2"><summary class="small">Con acceso a Control pero fuera del aviso (<%= nEx %>)</summary>
+<ul class="small mb-0"><% for (String[] f : dCtrl) if (!f[2].isEmpty()) { %><li><%= f[0].replace("<","&lt;") %> &mdash; <%= f[2] %></li><% } %></ul></details><% } %>
 </div></div>
 
 <div class="card mb-3"><div class="card-body">
