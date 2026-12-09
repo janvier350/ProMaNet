@@ -15,7 +15,9 @@
     if ("POST".equalsIgnoreCase(request.getMethod()) && destino != null && destino.trim().matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) {
         try {
             int n = COMUN.AnticiposAviso.enviarA(Collections.singletonList(destino.trim()), java.time.LocalDate.now().plusDays(1),
-                    COMUN.AnticiposAviso.firmante(session), application.getRealPath("/assets/img/promanet/firma_correo.png"));
+                    COMUN.AnticiposAviso.firmante(session), COMUN.AnticiposAviso.firmaDe(
+                        (COMUN.PermisoHelper.tiene(session, "ANTICIPOS_AUD_GESTIONAR") && !COMUN.PermisoHelper.tiene(session, "CONTROL_GESTIONAR")) ? "AUD" : "CTRL",
+                        application.getRealPath("/assets/img/promanet/firma_correo.png")));
             resultado = n > 0 ? "Correo de prueba enviado a " + destino.trim() + ". Revisa la bandeja (y spam)." : "No se envio: el SMTP esta deshabilitado en este servidor (falta la clave smtp.pass).";
         } catch (Throwable t) {
             java.io.StringWriter sw = new java.io.StringWriter(); t.printStackTrace(new java.io.PrintWriter(sw));

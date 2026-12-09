@@ -52,6 +52,7 @@ public class AnticiposAviso {
     /** Igual, indicando la fecha de apertura que dira el correo (para reenviar un aviso que no salio en su momento). */
     public static int enviar(String modulo, LocalDate corte, LocalDate apertura, String firmante, String rutaFirma) throws Exception {
         if (!Servlets.MailConfig.SMTP_HABILITADO) return 0;
+        rutaFirma = firmaDe(modulo, rutaFirma);
         String permiso = MODULO_AUDITORIA.equals(modulo) ? "ANTICIPOS_AUD_ACCESO" : "CONTROL_ACCESO";
         List<String> correos = MODULO_AUDITORIA.equals(modulo) ? destinatarios(permiso) : destinatariosControl();
         String prueba = Servlets.MailConfig.ANTICIPOS_AVISO_PRUEBA;
@@ -63,6 +64,16 @@ public class AnticiposAviso {
         if (correos.isEmpty()) return 0;
 
         return enviarA(correos, corte, apertura, firmante, rutaFirma, "");
+    }
+
+    /**
+     * Imagen de firma segun el modulo: Auditoria usa la de Arthurs (firma_correo_auditoria.png, junto a la de
+     * Latinconsulting). Si ese archivo no existe, se usa la de Latinconsulting para no enviar el correo sin firma.
+     */
+    public static String firmaDe(String modulo, String rutaFirma) {
+        if (rutaFirma == null || !MODULO_AUDITORIA.equals(modulo)) return rutaFirma;
+        java.io.File f = new java.io.File(new java.io.File(rutaFirma).getParentFile(), "firma_correo_auditoria.png");
+        return f.isFile() ? f.getPath() : rutaFirma;
     }
 
     /** Envia el aviso a una lista concreta de correos (lo usa tambien la pagina de prueba). Lanza la excepcion real si falla. */
