@@ -5,7 +5,9 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.time.YearMonth;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
 
 /**
@@ -97,5 +99,41 @@ public class CumpleArte {
             st.setInt(1, idUsuario); st.setInt(2, mes); st.setInt(3, dia); st.setInt(4, idUsuario); st.setInt(5, mes); st.setInt(6, dia);
             st.executeUpdate();
         }
+    }
+
+    /** id -> marca de version del arte (fecha de carga), para cambiar la direccion de la miniatura cuando se reemplaza el arte. */
+    public static Map<Integer, String> versionesArte(Connection cn) throws Exception {
+        Map<Integer, String> r = new HashMap<>();
+        try (PreparedStatement st = cn.prepareStatement("SELECT ID_USUARIO, TO_CHAR(FECHA_SUBE, 'YYYYMMDDHH24MISS') FROM USUARIO_CUMPLE_ARTE"); ResultSet rs = st.executeQuery()) {
+            while (rs.next()) r.put(rs.getInt(1), rs.getString(2));
+        }
+        return r;
+    }
+
+    /** {dia, mes} de todos los usuarios con cumpleanos, como texto "19/12", indexado por id. */
+    public static Map<Integer, String> cumplesTexto(Connection cn) throws Exception {
+        Map<Integer, String> r = new HashMap<>();
+        try (PreparedStatement st = cn.prepareStatement("SELECT ID_USUARIO, DIA, MES FROM USUARIO_CUMPLE"); ResultSet rs = st.executeQuery()) {
+            while (rs.next()) r.put(rs.getInt(1), rs.getInt(2) + "/" + rs.getInt(3));
+        }
+        return r;
+    }
+
+    /** Miniatura JPEG de ancho dado (primer cuadro si es GIF animado). Si no se puede decodificar devuelve null. */
+    public static byte[] miniatura(byte[] datos, int ancho) {
+        try {
+            java.awt.image.BufferedImage src = javax.imageio.ImageIO.read(new java.io.ByteArrayInputStream(datos));
+            if (src == null) return null;
+            int w = Math.min(ancho, src.getWidth()), h = Math.max(1, Math.round(src.getHeight() * (w / (float) src.getWidth())));
+            java.awt.image.BufferedImage dst = new java.awt.image.BufferedImage(w, h, java.awt.image.BufferedImage.TYPE_INT_RGB);
+            java.awt.Graphics2D g = dst.createGraphics();
+            g.setColor(java.awt.Color.WHITE); g.fillRect(0, 0, w, h);
+            g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            g.drawImage(src.getScaledInstance(w, h, java.awt.Image.SCALE_AREA_AVERAGING), 0, 0, null);
+            g.dispose();
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            javax.imageio.ImageIO.write(dst, "jpg", out);
+            return out.toByteArray();
+        } catch (Throwable t) { return null; }
     }
 }

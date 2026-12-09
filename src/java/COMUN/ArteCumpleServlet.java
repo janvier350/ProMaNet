@@ -70,6 +70,16 @@ public class ArteCumpleServlet extends HttpServlet {
             }
             Object[] a = CumpleArte.cargarArte(cn, id);
             if (a == null) { resp.setStatus(404); return; }
+            if ("1".equals(req.getParameter("mini"))) {   // miniatura liviana para listados; la direccion lleva ?v=<fecha de carga>, asi que se puede guardar en cache
+                byte[] m = CumpleArte.miniatura((byte[]) a[0], 120);
+                if (m != null) {
+                    resp.setContentType("image/jpeg");
+                    resp.setHeader("Cache-Control", "private, max-age=86400");
+                    resp.setContentLength(m.length);
+                    resp.getOutputStream().write(m);
+                    return;
+                }
+            }
             servir(resp, (byte[]) a[0], (String) a[1]);
         } catch (Exception e) {
             e.printStackTrace();

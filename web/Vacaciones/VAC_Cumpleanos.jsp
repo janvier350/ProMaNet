@@ -67,10 +67,12 @@
         int sin = 0; for (Object[] u : lista) if ((Integer) u[3] == 0) sin++;
         // Arte de felicitacion: quienes lo tienen y proximos envios (si todavia no se ejecuto el script 057, se avisa y el resto sigue funcionando)
         java.util.Set<Integer> conArte = new java.util.HashSet<>();
+        java.util.Map<Integer, String> verArte = new java.util.HashMap<>();
         java.util.List<COMUN.CumpleEnvio.Item> proximos = new ArrayList<>();
         String errArte = null;
         try {
             conArte = COMUN.CumpleArte.idsConArte(cn);
+            verArte = COMUN.CumpleArte.versionesArte(cn);
             java.util.Set<Integer> visibles = new java.util.HashSet<>(); for (Object[] u : lista) visibles.add((Integer) u[0]);
             for (COMUN.CumpleEnvio.Item it : COMUN.CumpleEnvio.proximos(cn, java.time.LocalDate.now(), 21)) if (visibles.contains(it.idUsuario)) proximos.add(it);
         } catch (Exception exArte) { exArte.printStackTrace(); errArte = "No se pudo leer el arte de cumplea\u00f1os. \u00bfSe ejecut\u00f3 el script 057? (" + exArte.getMessage() + ")"; }
@@ -115,7 +117,7 @@ Sin fecha: <b><%= sin %></b> de <%= lista.size() %>.</p>
 <% for (int i = 1; i <= 31; i++) { %><option value="<%= i %>" <%= i == d ? "selected" : "" %>><%= i %></option><% } %></select></td>
 <td class="arte-celda" data-id="<%= id %>">
   <% boolean tiene = conArte.contains(id); %>
-  <% if (tiene) { %><img src="../ArteCumple?id=<%= id %>" class="arte-vista border rounded me-1" style="height:46px;vertical-align:middle" alt=""><% } %>
+  <% if (tiene) { %><img src="../ArteCumple?id=<%= id %>&mini=1&v=<%= verArte.get(id) %>" loading="lazy" class="arte-vista border rounded me-1" style="height:46px;vertical-align:middle" alt=""><% } %>
   <span class="arte-estado small <%= tiene ? "text-success" : "text-danger" %>"><%= tiene ? "Con arte" : "Sin arte" %></span>
   <label class="btn btn-sm btn-outline-primary mb-0 ms-1">Subir<input type="file" class="d-none arte-archivo" accept="image/png,image/jpeg,image/gif,image/webp"></label>
   <% if (tiene) { %><button type="button" class="btn btn-sm btn-outline-secondary arte-probar" title="Env&iacute;a este arte solo a tu correo">Probar</button>

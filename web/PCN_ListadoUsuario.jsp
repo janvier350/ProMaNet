@@ -208,6 +208,9 @@
                         <input type="text" class="form-control" id="buscarUsuario" placeholder="Nombre, email, departamento...">
                     </div>
                     <div class="pt-4">
+                        <button type="button" class="btn btn-outline-danger mb-0" id="btnSinArte" title="Muestra solo a quienes les falta el arte de cumplea&ntilde;os">
+                            <i class="fa fa-birthday-cake me-1"></i>Sin arte <span class="badge bg-gradient-danger" id="cntSinArte">0</span>
+                        </button>
                         <button type="button" class="btn bg-gradient-primary mb-0" data-bs-toggle="modal" data-bs-target="#myModal">
                             <i class="fa fa-user-plus me-1"></i>Nuevo Usuario
                         </button>
@@ -230,6 +233,7 @@
                             <th class="text-uppercase text-xs font-weight-bolder opacity-7">Compania</th>
                             <th class="text-uppercase text-xs font-weight-bolder opacity-7">Rol</th>
                             <th class="text-uppercase text-xs font-weight-bolder opacity-7">Rol-TD</th>
+                            <th class="text-uppercase text-xs font-weight-bolder opacity-7 text-center">Cumplea&ntilde;os / arte</th>
                             <th class="text-uppercase text-xs font-weight-bolder opacity-7 text-end pe-4">Acciones</th>
                         </tr>
                     </thead>
@@ -248,12 +252,20 @@
                                 + ", A.NOMBRE, A.APELLIDOS, A.TELEFONO, A.USUARIO, A.CONTRASENA, A.ID_ADM_DEPARTAMENTO"
                                 + " from USUARIO A, COMPANIA B, ROL C, todorol D, adm_departamento E "
                                 + " WHERE A.IDCOMPANIA = B.IDCOMPANIA AND A.IDROL = C.IDROL AND A.ESTADO='a' AND a.idroltodo = d.idroltodo AND a.id_adm_departamento = e.id_departamento ORDER BY 2";
+                        // Arte de cumpleanos: quien lo tiene (con su version) y la fecha de cumpleanos. Si falta el script 057, la columna dice "?".
+                        java.util.Map<Integer, String> versionesArte = new java.util.HashMap<>();
+                        java.util.Map<Integer, String> cumplesTxt = new java.util.HashMap<>();
+                        boolean arteDisponible = true;
+                        try { versionesArte = COMUN.CumpleArte.versionesArte(cn); cumplesTxt = COMUN.CumpleArte.cumplesTexto(cn); } catch (Exception exArte) { arteDisponible = false; }
                         PreparedStatement st = cn.prepareStatement(sql);
                         ResultSet rs = st.executeQuery();
                         while (rs.next()) {
+                            int idFila = rs.getInt(1);
+                            boolean conArteFila = versionesArte.containsKey(idFila);
+                            String cumpleFila = cumplesTxt.get(idFila);
                             String textoFila = (rs.getString(10) + " " + rs.getString(2) + " " + rs.getString(3) + " " + rs.getString(5) + " " + rs.getString(7) + " " + rs.getString(9)).toLowerCase();
                     %>
-                    <tr class="fila-usuario" data-search="<%=textoFila%>">
+                    <tr class="fila-usuario" data-search="<%=textoFila%>" data-sinarte="<%= arteDisponible && !conArteFila ? "1" : "0" %>">
                         <td class="ps-4"><span class="text-sm"><%=rs.getString(1)%></span></td>
                         <td><span class="text-sm"><%=rs.getString(10)%></span></td>
                         <td>
@@ -263,6 +275,16 @@
                         <td><span class="text-sm"><%=rs.getString(5)%></span></td>
                         <td><span class="text-sm"><%=rs.getString(7)%></span></td>
                         <td><span class="text-sm"><%=rs.getString(9)%></span></td>
+                        <td class="text-center">
+                            <% if (!arteDisponible) { %><span class="text-xs text-secondary">?</span>
+                            <% } else if (conArteFila) { %>
+                            <img src="ArteCumple?id=<%=idFila%>&mini=1&v=<%=versionesArte.get(idFila)%>" loading="lazy" alt="Arte" class="arte-mini border rounded" style="height:48px;width:auto;cursor:zoom-in;vertical-align:middle" data-id="<%=idFila%>" title="Clic para ver el arte">
+                            <span class="text-xs text-secondary d-block"><%= cumpleFila != null ? cumpleFila : "sin fecha" %></span>
+                            <% } else { %>
+                            <span class="badge bg-gradient-danger" title="No se enviar&aacute; su felicitaci&oacute;n hasta cargar el arte">Sin arte</span>
+                            <span class="text-xs text-secondary d-block"><%= cumpleFila != null ? cumpleFila : "sin fecha" %></span>
+                            <% } %>
+                        </td>
                         <td class="text-end pe-4 text-nowrap">
                             <button type="button" class="btn btn-icon-sm btn-outline-info me-1" title="Editar"
                                 data-id="<%=rs.getString(1)%>"
@@ -296,7 +318,7 @@
                     }catch(Exception e){
                         e.printStackTrace();
                     %>
-                    <tr><td colspan="7" class="text-danger ps-4">Error: <%=e.getMessage()%></td></tr>
+                    <tr><td colspan="8" class="text-danger ps-4">Error: <%=e.getMessage()%></td></tr>
                     <%
                     }
                     %>
@@ -804,13 +826,25 @@ function abrirEditar(btn) {
     modalEditar.show();
 }
 
-var inputBuscar = document.getElementById('buscarUsuario');
-inputBuscar.addEventListener('input', function() {
-    var q = this.value.trim().toLowerCase();
+var inputBuscar = document.getElementById('buscarUsuario'), soloSinArte = false;
+function aplicarFiltros() {
+    var q = inputBuscar.value.trim().toLowerCase();
     document.querySelectorAll('.fila-usuario').forEach(function(row) {
-        var match = !q || row.getAttribute('data-search').indexOf(q) !== -1;
+        var match = (!q || row.getAttribute('data-search').indexOf(q) !== -1) && (!soloSinArte || row.getAttribute('data-sinarte') === '1');
         row.classList.toggle('d-none', !match);
     });
+}
+inputBuscar.addEventListener('input', aplicarFiltros);
+document.getElementById('cntSinArte').textContent = document.querySelectorAll('.fila-usuario[data-sinarte="1"]').length;
+document.getElementById('btnSinArte').addEventListener('click', function () {
+    soloSinArte = !soloSinArte; this.classList.toggle('btn-outline-danger', !soloSinArte); this.classList.toggle('btn-danger', soloSinArte); aplicarFiltros();
+});
+// clic en la miniatura: el arte a tamano real, como lo recibira la gente por correo
+document.addEventListener('click', function (e) {
+    var im = e.target.closest ? e.target.closest('.arte-mini') : null; if (!im) return;
+    var ov = document.createElement('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out';
+    var g = document.createElement('img'); g.src = 'ArteCumple?id=' + im.getAttribute('data-id') + '&v=' + Date.now(); g.style.cssText = 'max-width:100%;max-height:100%;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,.5)';
+    ov.appendChild(g); ov.onclick = function () { document.body.removeChild(ov); }; document.body.appendChild(ov);
 });
 </script>
 </body>
