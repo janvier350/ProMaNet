@@ -45,6 +45,12 @@ public class MailConfig {
     public static int LEGAL_RECORDATORIO_HORA = 16;
     public static String LEGAL_AVISO_PRUEBA = "";
 
+    // Felicitacion de cumpleanos por correo (arte de cada usuario): "cumple.envio=S" la enciende (en produccion);
+    // "cumple.envio.hora=6" la hora del dia (0-23); "cumple.aviso.prueba=correo" manda todo solo a esa direccion.
+    public static boolean CUMPLE_ENVIO = false;
+    public static int CUMPLE_HORA = 6;
+    public static String CUMPLE_AVISO_PRUEBA = "";
+
     // true solo si se cargo una clave real desde el archivo externo.
     public static boolean SMTP_HABILITADO = false;
 
@@ -76,6 +82,9 @@ public class MailConfig {
                 LEGAL_RECORDATORIO = "S".equalsIgnoreCase(p.getProperty("legal.recordatorio", "N").trim());
                 try { LEGAL_RECORDATORIO_HORA = Math.max(0, Math.min(23, Integer.parseInt(p.getProperty("legal.recordatorio.hora", "16").trim()))); } catch (Exception ignoreHora) { }
                 LEGAL_AVISO_PRUEBA = p.getProperty("legal.aviso.prueba", "").trim();
+                CUMPLE_ENVIO = "S".equalsIgnoreCase(p.getProperty("cumple.envio", "N").trim());
+                try { CUMPLE_HORA = Math.max(0, Math.min(23, Integer.parseInt(p.getProperty("cumple.envio.hora", "6").trim()))); } catch (Exception ignoreHora2) { }
+                CUMPLE_AVISO_PRUEBA = p.getProperty("cumple.aviso.prueba", "").trim();
                 SMTP_FROM_NOMBRE = p.getProperty("smtp.from.nombre", SMTP_FROM_NOMBRE);
                 IMAP_HOST = p.getProperty("imap.host", SMTP_HOST);
                 IMAP_PORT = Integer.parseInt(p.getProperty("imap.port", String.valueOf(IMAP_PORT)).trim());

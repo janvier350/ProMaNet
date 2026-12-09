@@ -467,6 +467,28 @@
                             </div>
                         </div>
                     </div>
+                    <hr class="horizontal dark my-2">
+                    <p class="text-sm font-weight-bold mb-2"><i class="fa fa-birthday-cake me-1 text-success"></i>Cumplea&ntilde;os y felicitaci&oacute;n por correo</p>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label">Cumplea&ntilde;os (d&iacute;a y mes)</label>
+                                <div class="d-flex gap-2">
+                                    <select name="cumpleDia" id="nuevoCumpleDia" class="form-control"></select>
+                                    <select name="cumpleMes" id="nuevoCumpleMes" class="form-control"></select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label">Arte de cumplea&ntilde;os (imagen o GIF)</label>
+                                <input type="file" id="nuevoArte" accept="image/png,image/jpeg,image/gif,image/webp" class="form-control">
+                                <input type="hidden" name="arteTemp" id="nuevoArteTemp" value="">
+                                <div id="nuevoArteEstado" class="text-xs text-secondary mt-1">Se env&iacute;a por correo a todos el d&iacute;a del cumplea&ntilde;os, a las 6:00.</div>
+                                <img id="nuevoArteVista" class="d-none mt-1 border rounded" style="max-height:90px" alt="">
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
@@ -618,6 +640,28 @@
                             </div>
                         </div>
                     </div>
+                    <hr class="horizontal dark my-2">
+                    <p class="text-sm font-weight-bold mb-2"><i class="fa fa-birthday-cake me-1 text-success"></i>Cumplea&ntilde;os y felicitaci&oacute;n por correo <span class="text-xs text-secondary font-weight-normal">(se guarda al instante)</span></p>
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label">Cumplea&ntilde;os (d&iacute;a y mes)</label>
+                                <div class="d-flex gap-2">
+                                    <select id="editCumpleDia" class="form-control"></select>
+                                    <select id="editCumpleMes" class="form-control"></select>
+                                    <button type="button" class="btn btn-sm btn-outline-success mb-0" id="editCumpleGuardar">Guardar</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="mb-3">
+                                <label class="form-label">Arte de cumplea&ntilde;os (imagen o GIF)</label>
+                                <input type="file" id="editArte" accept="image/png,image/jpeg,image/gif,image/webp" class="form-control">
+                                <div id="editArteEstado" class="text-xs text-secondary mt-1"></div>
+                                <img id="editArteVista" class="d-none mt-1 border rounded" style="max-height:90px" alt="">
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cerrar</button>
@@ -682,6 +726,7 @@
 <script src="assets/js/plugins/perfect-scrollbar.min.js"></script>
 <script src="assets/js/plugins/smooth-scrollbar.min.js"></script>
 <script src="assets/js/argon-dashboard.min.js?v=2.0.4"></script>
+<script src="assets/js/arte-cumple.js"></script>
 <script>
 document.getElementById('statUsuarios').textContent = '<%=totalUsuarios%>';
 
@@ -689,6 +734,58 @@ var idUserVerJefe = <%=idUserDigits%>;
 if (idUserVerJefe > 0) {
     new bootstrap.Modal(document.getElementById('myModalJEFE')).show();
 }
+
+
+// ---- Cumpleanos y arte (ver /assets/js/arte-cumple.js)
+ArteCumple.base = '';
+ArteCumple.llenarFecha(document.getElementById('nuevoCumpleDia'), document.getElementById('nuevoCumpleMes'));
+ArteCumple.llenarFecha(document.getElementById('editCumpleDia'), document.getElementById('editCumpleMes'));
+document.getElementById('myModal').addEventListener('show.bs.modal', function () {   // alta nueva: limpiar lo que haya quedado de un intento anterior
+    ArteCumple.quitarTemp();
+    document.getElementById('nuevoArte').value = ''; document.getElementById('nuevoArteTemp').value = '';
+    document.getElementById('nuevoArteVista').classList.add('d-none');
+    document.getElementById('nuevoArteEstado').textContent = 'Se env\u00eda por correo a todos el d\u00eda del cumplea\u00f1os, a las 6:00.';
+});
+document.getElementById('nuevoArte').addEventListener('change', function () {
+    var est = document.getElementById('nuevoArteEstado'), vista = document.getElementById('nuevoArteVista'), tmp = document.getElementById('nuevoArteTemp');
+    tmp.value = ''; vista.classList.add('d-none');
+    if (!this.files.length) return;
+    est.className = 'text-xs text-secondary mt-1'; est.textContent = 'Preparando la imagen...';
+    ArteCumple.subir(this.files[0], null).then(function (r) {
+        if (r.ok) { tmp.value = '1'; est.className = 'text-xs text-success mt-1'; est.textContent = 'Arte cargado (' + ArteCumple.kb(r.bytes) + '). Se guardar\u00e1 al crear el usuario.'; vista.src = ArteCumple.urlTemp(); vista.classList.remove('d-none'); }
+        else { est.className = 'text-xs text-danger mt-1'; est.textContent = r.error; document.getElementById('nuevoArte').value = ''; }
+    });
+});
+// edicion: el cumpleanos y el arte se guardan al instante, sin esperar al boton Guardar del usuario
+var editArteUsuario = 0;
+function cargarCumpleEdicion(id) {
+    editArteUsuario = id;
+    var est = document.getElementById('editArteEstado'), vista = document.getElementById('editArteVista');
+    document.getElementById('editArte').value = ''; vista.classList.add('d-none'); est.className = 'text-xs text-secondary mt-1'; est.textContent = 'Consultando...';
+    document.getElementById('editCumpleDia').value = ''; document.getElementById('editCumpleMes').value = '';
+    ArteCumple.info(id).then(function (r) {
+        if (!r.ok) { est.textContent = 'No se pudo consultar (\u00bfse ejecut\u00f3 el script 057?).'; return; }
+        if (r.mes) { document.getElementById('editCumpleMes').value = r.mes; document.getElementById('editCumpleDia').value = r.dia; }
+        if (r.tiene) { est.className = 'text-xs text-success mt-1'; est.textContent = 'Tiene arte cargado (' + ArteCumple.kb(r.bytes) + '). Sube otro para reemplazarlo.'; vista.src = ArteCumple.url(id); vista.classList.remove('d-none'); }
+        else { est.textContent = 'Sin arte: no se enviar\u00e1 la felicitaci\u00f3n hasta cargarlo.'; }
+    });
+}
+document.getElementById('editCumpleGuardar').addEventListener('click', function () {
+    var est = document.getElementById('editArteEstado');
+    ArteCumple.cumple(editArteUsuario, document.getElementById('editCumpleMes').value, document.getElementById('editCumpleDia').value).then(function (r) {
+        est.className = 'text-xs mt-1 ' + (r.ok ? 'text-success' : 'text-danger'); est.textContent = r.ok ? r.msg : r.error;
+    });
+});
+document.getElementById('editArte').addEventListener('change', function () {
+    var est = document.getElementById('editArteEstado'), vista = document.getElementById('editArteVista'), self = this;
+    if (!this.files.length) return;
+    est.className = 'text-xs text-secondary mt-1'; est.textContent = 'Subiendo...';
+    ArteCumple.subir(this.files[0], editArteUsuario).then(function (r) {
+        if (r.ok) { est.className = 'text-xs text-success mt-1'; est.textContent = 'Arte guardado (' + ArteCumple.kb(r.bytes) + ').'; vista.src = ArteCumple.url(editArteUsuario); vista.classList.remove('d-none'); }
+        else { est.className = 'text-xs text-danger mt-1'; est.textContent = r.error; }
+        self.value = '';
+    });
+});
 
 var modalEditar = new bootstrap.Modal(document.getElementById('modalEditar'));
 function abrirEditar(btn) {
@@ -703,6 +800,7 @@ function abrirEditar(btn) {
     document.getElementById('editIdRol').value = btn.dataset.idrol;
     document.getElementById('editIdRolTodo').value = btn.dataset.idroltodo;
     document.getElementById('editIdDepartamento').value = btn.dataset.iddepartamento;
+    cargarCumpleEdicion(parseInt(btn.dataset.id, 10));
     modalEditar.show();
 }
 

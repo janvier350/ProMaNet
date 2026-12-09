@@ -57,6 +57,8 @@
 
         boolean exito = false;
         String errorMsg = null;
+        String avisoCumple = null;      // problema al guardar cumpleanos/arte (no impide crear el usuario)
+        boolean arteGuardado = false;
 
         Connection cn = null;
         try {
@@ -93,6 +95,20 @@
                 st.executeUpdate();
             }
             exito = true;
+            // Cumpleanos (dia y mes) y arte de felicitacion: si fallan, el usuario ya quedo creado y solo se avisa.
+            try {
+                COMUN.CumpleArte.guardarCumple(cn, idUser, aEnteroONulo(request.getParameter("cumpleMes")), aEnteroONulo(request.getParameter("cumpleDia")));
+            } catch (Exception eCumple) { avisoCumple = "No se guard\u00f3 el cumplea\u00f1os: " + eCumple.getMessage(); }
+            Object[] arteTmp = (Object[]) session.getAttribute("arteCumpleTemp");
+            if ("1".equals(request.getParameter("arteTemp")) && arteTmp != null) {
+                try {
+                    int idCreador = 0;
+                    try { idCreador = Integer.parseInt(String.valueOf(session.getAttribute("cod")).trim()); } catch (Exception ignore) { }
+                    COMUN.CumpleArte.guardarArte(cn, idUser, (byte[]) arteTmp[0], (String) arteTmp[1], idCreador);
+                    arteGuardado = true;
+                } catch (Exception eArte) { avisoCumple = (avisoCumple == null ? "" : avisoCumple + " ") + "No se guard\u00f3 el arte: " + eArte.getMessage(); }
+            }
+            session.removeAttribute("arteCumpleTemp");
         } catch (Exception e) {
             e.printStackTrace();
             errorMsg = e.getMessage();
@@ -157,6 +173,8 @@
         <div class="text-center mb-3">
             <i class="fa fa-check-circle text-success" style="font-size:2.5rem;"></i>
             <h5 class="mt-2 mb-0">Usuario creado correctamente</h5>
+            <% if (avisoCumple != null) { %><p class="text-sm text-warning mb-0"><i class="fa fa-exclamation-triangle me-1"></i><%=esc(avisoCumple)%> Puedes completarlo desde Editar usuario o Vacaciones &gt; Cumplea&ntilde;os.</p>
+            <% } else if (arteGuardado) { %><p class="text-sm text-success mb-0"><i class="fa fa-birthday-cake me-1"></i>Cumplea&ntilde;os y arte de felicitaci&oacute;n guardados.</p><% } %>
             <% if (correoEnviado) { %>
             <p class="text-sm text-success mb-0"><i class="fa fa-paper-plane me-1"></i>Correo de bienvenida enviado a <%=esc(email)%>.</p>
             <% } else if (!Servlets.MailConfig.SMTP_HABILITADO) { %>

@@ -80,6 +80,13 @@ public class Correo {
 
     /** Igual, con una imagen PNG incrustada que el HTML referencia como src="cid:&lt;cid&gt;" (ej. firma). */
     public static int enviarHtmlBcc(java.util.List<String> bcc, String asunto, String html, byte[] imagenPng, String cid) throws MessagingException {
+        java.util.List<Object[]> imgs = new java.util.ArrayList<>();
+        if (imagenPng != null && cid != null) imgs.add(new Object[]{cid, imagenPng, "image/png"});
+        return enviarHtmlBcc(bcc, asunto, html, imgs);
+    }
+
+    /** Igual, con varias imagenes incrustadas: cada una {cid, byte[], tipoMime}; el HTML las referencia como src="cid:cid". */
+    public static int enviarHtmlBcc(java.util.List<String> bcc, String asunto, String html, java.util.List<Object[]> imagenes) throws MessagingException {
         if (!MailConfig.SMTP_HABILITADO || bcc == null || bcc.isEmpty()) return 0;
         Properties props = new Properties();
         props.put("mail.smtp.host", MailConfig.SMTP_HOST);
@@ -111,16 +118,18 @@ public class Correo {
             msg.setRecipient(Message.RecipientType.TO, new InternetAddress(MailConfig.SMTP_USER));
             msg.setRecipients(Message.RecipientType.BCC, InternetAddress.parse(String.join(",", parte)));
             msg.setSubject(asunto, "UTF-8");
-            if (imagenPng != null && cid != null) {
+            if (imagenes != null && !imagenes.isEmpty()) {
                 jakarta.mail.internet.MimeMultipart mp = new jakarta.mail.internet.MimeMultipart("related");
                 jakarta.mail.internet.MimeBodyPart cuerpo = new jakarta.mail.internet.MimeBodyPart();
                 cuerpo.setContent(html, "text/html; charset=UTF-8");
                 mp.addBodyPart(cuerpo);
-                jakarta.mail.internet.MimeBodyPart img = new jakarta.mail.internet.MimeBodyPart();
-                img.setDataHandler(new jakarta.activation.DataHandler(new jakarta.mail.util.ByteArrayDataSource(imagenPng, "image/png")));
-                img.setHeader("Content-ID", "<" + cid + ">");
-                img.setDisposition(jakarta.mail.internet.MimeBodyPart.INLINE);
-                mp.addBodyPart(img);
+                for (Object[] im : imagenes) {
+                    jakarta.mail.internet.MimeBodyPart img = new jakarta.mail.internet.MimeBodyPart();
+                    img.setDataHandler(new jakarta.activation.DataHandler(new jakarta.mail.util.ByteArrayDataSource((byte[]) im[1], (String) im[2])));
+                    img.setHeader("Content-ID", "<" + im[0] + ">");
+                    img.setDisposition(jakarta.mail.internet.MimeBodyPart.INLINE);
+                    mp.addBodyPart(img);
+                }
                 msg.setContent(mp);
             } else {
                 msg.setContent(html, "text/html; charset=UTF-8");
