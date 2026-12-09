@@ -99,6 +99,9 @@ public class Correo {
         props.put("mail.smtp.connectiontimeout", "15000");
         props.put("mail.smtp.timeout", "30000");
         props.put("mail.smtp.writetimeout", "30000");
+        // Envio masivo: si el servidor rechaza alguna direccion (dominio mal escrito, buzon inexistente), el mensaje igual sale a
+        // las demas en vez de fallar completo. Las rechazadas quedan en el log de Tomcat.
+        props.put("mail.smtp.sendpartial", "true");
         Session session = Session.getInstance(props, new Authenticator() {
             @Override
             protected PasswordAuthentication getPasswordAuthentication() {
@@ -135,9 +138,18 @@ public class Correo {
                 msg.setContent(html, "text/html; charset=UTF-8");
             }
             msg.setSentDate(new Date());
-            Transport.send(msg);
+            int rechazadas = 0;
+            try {
+                Transport.send(msg);
+            } catch (jakarta.mail.SendFailedException sfe) {
+                jakarta.mail.Address[] validas = sfe.getValidSentAddresses(), invalidas = sfe.getInvalidAddresses();
+                if (validas == null || validas.length == 0) throw sfe;   // no salio a nadie: es un fallo real
+                rechazadas = invalidas == null ? 0 : invalidas.length;
+                System.out.println("Correo: el mensaje '" + asunto + "' salio a " + validas.length + " destinatario(s) pero el servidor rechazo: "
+                        + java.util.Arrays.toString(invalidas) + " (corrige esos correos en Usuarios)");
+            }
             guardarCopiaEnviados(msg);
-            enviados += parte.size();
+            enviados += parte.size() - rechazadas;
         }
         return enviados;
     }
