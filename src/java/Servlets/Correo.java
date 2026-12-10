@@ -81,7 +81,10 @@ public class Correo {
     /** Igual, con una imagen PNG incrustada que el HTML referencia como src="cid:&lt;cid&gt;" (ej. firma). */
     public static int enviarHtmlBcc(java.util.List<String> bcc, String asunto, String html, byte[] imagenPng, String cid) throws MessagingException {
         java.util.List<Object[]> imgs = new java.util.ArrayList<>();
-        if (imagenPng != null && cid != null) imgs.add(new Object[]{cid, imagenPng, "image/png"});
+        if (imagenPng != null && cid != null) {
+            String m = COMUN.CumpleArte.detectarMime(imagenPng);   // PNG, JPG o GIF segun el contenido real, no la extension
+            imgs.add(new Object[]{cid, imagenPng, m == null ? "image/png" : m});
+        }
         return enviarHtmlBcc(bcc, asunto, html, imgs);
     }
 

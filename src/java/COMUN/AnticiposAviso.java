@@ -67,13 +67,17 @@ public class AnticiposAviso {
     }
 
     /**
-     * Imagen de firma segun el modulo: Auditoria usa la de Arthurs (firma_correo_auditoria.png, junto a la de
+     * Imagen de firma segun el modulo: Auditoria usa la de Arthurs (firma_correo_auditoria.png/.gif/.jpg, junto a la de
      * Latinconsulting). Si ese archivo no existe, se usa la de Latinconsulting para no enviar el correo sin firma.
      */
     public static String firmaDe(String modulo, String rutaFirma) {
         if (rutaFirma == null || !MODULO_AUDITORIA.equals(modulo)) return rutaFirma;
-        java.io.File f = new java.io.File(new java.io.File(rutaFirma).getParentFile(), "firma_correo_auditoria.png");
-        return f.isFile() ? f.getPath() : rutaFirma;
+        java.io.File dir = new java.io.File(rutaFirma).getParentFile();
+        for (String ext : new String[]{"png", "gif", "jpg", "jpeg"}) {   // acepta la firma como PNG, GIF o JPG
+            java.io.File f = new java.io.File(dir, "firma_correo_auditoria." + ext);
+            if (f.isFile()) return f.getPath();
+        }
+        return rutaFirma;
     }
 
     /** Envia el aviso a una lista concreta de correos (lo usa tambien la pagina de prueba). Lanza la excepcion real si falla. */
