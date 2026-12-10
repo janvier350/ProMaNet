@@ -545,7 +545,7 @@ System.out.println("Estado del corte: " + validacionFecha);
                                                         try {
                                                           DriverManager.registerDriver(new oracle.jdbc.driver.OracleDriver());
                                                           Connection cna5 = DriverManager.getConnection(url, user, pass);   
-                                                          String TDO = "SELECT a.sueldo, a.fecha_solicitud, a.anticipo, a.estado, b.departamento, a.id_ctrl_anticipo  FROM ctrl_anticipos a , adm_departamento b WHERE   b.id_departamento = a.id_departamento and id_usuario = "+codigo+"" ;           
+                                                          String TDO = "SELECT a.sueldo, a.fecha_solicitud, a.anticipo, a.estado, b.departamento, a.id_ctrl_anticipo  FROM ctrl_anticipos a , adm_departamento b WHERE   b.id_departamento = a.id_departamento and id_usuario = "+codigo+" ORDER BY a.fecha_solicitud DESC, a.id_ctrl_anticipo DESC" ;           
                                                           PreparedStatement sta5 = cna5.prepareStatement(TDO);
                                                           ResultSet rsa5 = sta5.executeQuery();       
                                                           while (rsa5.next()) {
