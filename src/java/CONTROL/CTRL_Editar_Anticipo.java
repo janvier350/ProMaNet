@@ -94,6 +94,16 @@ public class CTRL_Editar_Anticipo extends HttpServlet {
                     "SELECT ESTADO FROM CTRL_ANTICIPOS WHERE ID_CTRL_ANTICIPO = ?")) {
                 stEstado.setString(1, idAnticipo);
                 try (ResultSet rsEstado = stEstado.executeQuery()) {
+                    if (rsEstado.next() && "ANULADO".equalsIgnoreCase(rsEstado.getString(1))) {
+                        response.sendRedirect("../ProMaNet/Control/ADM_Solicitar_Anticipo.jsp?error=No se puede editar: el anticipo fue anulado");
+                        return;
+                    }
+                }
+            }
+            try (PreparedStatement stEstado = cn.prepareStatement(
+                    "SELECT ESTADO FROM CTRL_ANTICIPOS WHERE ID_CTRL_ANTICIPO = ?")) {
+                stEstado.setString(1, idAnticipo);
+                try (ResultSet rsEstado = stEstado.executeQuery()) {
                     if (rsEstado.next() && "PAGADO".equalsIgnoreCase(rsEstado.getString(1))) {
                         response.sendRedirect("../ProMaNet/Control/ADM_Solicitar_Anticipo.jsp?error=No se puede editar: el anticipo ya fue pagado");
                         return;

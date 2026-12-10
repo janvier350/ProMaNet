@@ -71,7 +71,7 @@ public class AUD_ReportePDF extends HttpServlet {
                     "SELECT u.NOMBRE||' '||u.APELLIDOS, a.SUELDO, TO_CHAR(a.FECHA_SOLICITUD,'DD/MM/YYYY'), " +
                     "a.ANTICIPO, a.ESTADO, a.ID_AUD_ANTICIPO " +
                     "FROM AUD_ANTICIPOS a JOIN USUARIO u ON a.ID_USUARIO = u.IDUSUARIO " +
-                    "WHERE TRUNC(a.FECHA_SOLICITUD,'MM') = TO_DATE(?, 'MM/YYYY') " +
+                    "WHERE TRUNC(a.FECHA_SOLICITUD,'MM') = TO_DATE(?, 'MM/YYYY') AND a.ESTADO <> 'ANULADO' " +
                     (estadoFiltro != null ? "AND a.ESTADO = ? " : "") +
                     "ORDER BY a.FECHA_SOLICITUD DESC")) {
                 st.setString(1, String.format("%02d/%d", mesFiltro, anioFiltro));

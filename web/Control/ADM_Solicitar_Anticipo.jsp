@@ -583,9 +583,12 @@ System.out.println("Estado del corte: " + validacionFecha);
                                                         <%
                                                             String estadoAnticipo = rsa5.getString(4);
                                                             boolean yaPagado = "PAGADO".equalsIgnoreCase(estadoAnticipo);
+                                                            boolean anulado = "ANULADO".equalsIgnoreCase(estadoAnticipo);
                                                             boolean plazoVencido = (validacionFecha == 1);
                                                         %>
-                                                        <% if (!plazoVencido && !yaPagado) { %>
+                                                        <% if (anulado) { %>
+                                                        <span class="badge bg-secondary" style="opacity:.8;"><i class="fa fa-ban me-1"></i>Anulado</span>
+                                                        <% } else if (!plazoVencido && !yaPagado) { %>
                                                         <button type="button" class="btn btn-sm shadow-none bg-gradient-warning mb-0 px-3"
                                                                 style="text-transform: none; border-radius: 0.5rem;"
                                                                 data-bs-toggle="modal"
@@ -593,6 +596,14 @@ System.out.println("Estado del corte: " + validacionFecha);
                                                                 onclick="prepararEdicion('<%=rsa5.getString(6)%>')">
                                                             <i class="fa fa-edit text-info me-1"></i> <span class="text-xs">Editar</span>
                                                         </button>
+                                                        <form action="../CTRL_Anular_Anticipo" method="POST" class="d-inline"
+                                                              onsubmit="return confirm('¿Seguro que deseas anular este anticipo? Podrás solicitar otro mientras el plazo siga abierto.');">
+                                                            <input type="hidden" name="id_ctrl_anticipo" value="<%=rsa5.getString(6)%>">
+                                                            <button type="submit" class="btn btn-sm shadow-none bg-gradient-danger mb-0 px-3 ms-1"
+                                                                    style="text-transform: none; border-radius: 0.5rem;" title="Anular este anticipo">
+                                                                <i class="fa fa-ban me-1"></i> <span class="text-xs">Anular</span>
+                                                            </button>
+                                                        </form>
                                                         <% } else if (yaPagado) { %>
                                                         <button type="button" class="btn btn-sm shadow-none bg-secondary mb-0 px-3" disabled
                                                                 style="text-transform: none; border-radius: 0.5rem; opacity:0.6;"

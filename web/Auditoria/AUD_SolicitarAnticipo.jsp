@@ -290,6 +290,7 @@
                                                             String montoA = rs2.getString(3);
                                                             String estadoA = rs2.getString(4);
                                                             boolean esPendiente = "PENDIENTE".equals(estadoA);
+                                                            boolean esAnulado = "ANULADO".equals(estadoA);
                                                     %>
                                                     <tr>
                                                         <td><p class="text-xs font-weight-bold mb-0"><%=fechaA%></p></td>
@@ -297,6 +298,8 @@
                                                         <td class="text-center">
                                                             <% if (esPendiente) { %>
                                                                 <span class="badge badge-sm bg-gradient-warning">PENDIENTE</span>
+                                                            <% } else if (esAnulado) { %>
+                                                                <span class="badge badge-sm bg-secondary">ANULADO</span>
                                                             <% } else { %>
                                                                 <span class="badge badge-sm bg-gradient-success">PAGADO</span>
                                                             <% } %>
@@ -308,10 +311,19 @@
                                                                         data-id="<%=idA%>" data-monto="<%=montoA%>">
                                                                     <i class="fa fa-pencil"></i>
                                                                 </button>
+                                                                <form action="../AUD_AnularAnticipo" method="POST" class="d-inline m-0"
+                                                                      onsubmit="return confirm('¿Seguro que deseas anular este anticipo? Podrás solicitar otro mientras el plazo siga abierto.');">
+                                                                    <input type="hidden" name="idAnticipo" value="<%=idA%>">
+                                                                    <button type="submit" class="btn btn-xs btn-outline-danger py-1" title="Anular este anticipo">
+                                                                        <i class="fa fa-ban"></i>
+                                                                    </button>
+                                                                </form>
                                                                 <% } %>
+                                                                <% if (!esAnulado) { %>
                                                                 <a class="btn btn-xs btn-outline-success py-1" href="../AUD_ComprobantePDF?id=<%=idA%>" target="_blank">
                                                                     <i class="fa fa-file-pdf"></i>
                                                                 </a>
+                                                                <% } %>
                                                             </div>
                                                         </td>
                                                     </tr>

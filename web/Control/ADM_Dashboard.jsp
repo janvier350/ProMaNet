@@ -808,7 +808,7 @@ String compania = (String) session.getAttribute("compania");
                                                    "FROM ctrl_anticipos a " +
                                                    "INNER JOIN usuario u ON a.id_usuario = u.idusuario " +
                                                    "INNER JOIN adm_departamento d ON a.id_departamento = d.id_departamento " +
-                                                   "WHERE TRUNC(a.fecha_solicitud, 'MM') = TRUNC(SYSDATE, 'MM') " +
+                                                   "WHERE TRUNC(a.fecha_solicitud, 'MM') = TRUNC(SYSDATE, 'MM') AND a.estado <> 'ANULADO' " +
                                                    "ORDER BY a.fecha_solicitud DESC";
 
                                     PreparedStatement st4 = cn4.prepareStatement(sql4);

@@ -143,7 +143,7 @@ try {
                   "FROM ctrl_anticipos a " +
                   "INNER JOIN usuario u ON a.id_usuario = u.idusuario " +
                   "INNER JOIN adm_departamento d ON a.id_departamento = d.id_departamento " +
-                  "WHERE TRUNC(a.fecha_solicitud, 'MM') = TO_DATE(?, 'MM/YYYY') " +
+                  "WHERE TRUNC(a.fecha_solicitud, 'MM') = TO_DATE(?, 'MM/YYYY') AND a.estado <> 'ANULADO' " +
                   (estadoFiltro != null ? "AND a.estado = ? " : "") +
                   "ORDER BY a.fecha_solicitud DESC";
 

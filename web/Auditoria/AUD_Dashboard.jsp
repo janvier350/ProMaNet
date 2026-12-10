@@ -278,7 +278,7 @@
                                                         "SELECT a.ID_AUD_ANTICIPO, u.NOMBRE||' '||u.APELLIDOS, a.SUELDO, " +
                                                         "TO_CHAR(a.FECHA_SOLICITUD,'DD/MM/YYYY'), a.ANTICIPO, a.ESTADO " +
                                                         "FROM AUD_ANTICIPOS a JOIN USUARIO u ON a.ID_USUARIO = u.IDUSUARIO " +
-                                                        "WHERE TRUNC(a.FECHA_SOLICITUD,'MM') = TRUNC(SYSDATE,'MM') " +
+                                                        "WHERE TRUNC(a.FECHA_SOLICITUD,'MM') = TRUNC(SYSDATE,'MM') AND a.ESTADO <> 'ANULADO' " +
                                                         "ORDER BY a.FECHA_SOLICITUD DESC")) {
                                                     try (ResultSet rs2 = st2.executeQuery()) {
                                                         boolean hay = false;

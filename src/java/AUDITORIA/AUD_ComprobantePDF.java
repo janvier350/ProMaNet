@@ -67,7 +67,7 @@ public class AUD_ComprobantePDF extends HttpServlet {
             try (PreparedStatement st = cn.prepareStatement(
                     "SELECT u.NOMBRE||' '||u.APELLIDOS, a.ANTICIPO, a.FECHA_SOLICITUD, a.ID_USUARIO " +
                     "FROM AUD_ANTICIPOS a JOIN USUARIO u ON a.ID_USUARIO = u.IDUSUARIO " +
-                    "WHERE a.ID_AUD_ANTICIPO = ?")) {
+                    "WHERE a.ID_AUD_ANTICIPO = ? AND a.ESTADO <> 'ANULADO'")) {
                 st.setString(1, idAnticipo);
                 try (ResultSet rs = st.executeQuery()) {
                     if (!rs.next()) {

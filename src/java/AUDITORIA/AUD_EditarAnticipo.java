@@ -103,6 +103,10 @@ public class AUD_EditarAnticipo extends HttpServlet {
                     }
                     duenio = rsCheck.getInt(3);
                     sueldoActual = rsCheck.getDouble(1);
+                    if ("ANULADO".equalsIgnoreCase(rsCheck.getString(2))) {
+                        response.sendRedirect(volver + "?error=No se puede editar: el anticipo fue anulado");
+                        return;
+                    }
                     if ("PAGADO".equalsIgnoreCase(rsCheck.getString(2))) {
                         response.sendRedirect(volver + "?error=No se puede editar: el anticipo ya fue pagado");
                         return;
