@@ -61,7 +61,10 @@ public class ArteCumpleServlet extends HttpServlet {
             }
             Integer info = entero(req.getParameter("info")), id = entero(req.getParameter("id"));
             Integer objetivo = info != null ? info : id;
-            if (objetivo == null || !puede(s, cn, objetivo)) { resp.setStatus(403); return; }
+            // "hoy=1": cualquier usuario con sesion puede ver el arte de quien se felicita HOY (pop-up de Mi dia); el resto, solo quien lo gestiona
+            boolean deHoy = objetivo != null && info == null && "1".equals(req.getParameter("hoy"))
+                    && CumpleEnvio.anioEnvioHoy(cn, objetivo, java.time.LocalDate.now()) != null;
+            if (objetivo == null || !(deHoy || puede(s, cn, objetivo))) { resp.setStatus(403); return; }
             if (info != null) {
                 int[] c = CumpleArte.cumpleDe(cn, info);
                 Object[] a = CumpleArte.cargarArte(cn, info);

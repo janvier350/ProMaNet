@@ -558,6 +558,47 @@
                 }
             }
 
+        // ---------------------------------------------------------------- ARTE DE CUMPLEANOS EN VENTANA EMERGENTE
+        // El dia en que sale el correo (mismas reglas: sabado->viernes, domingo->lunes) cada usuario ve el arte del cumpleanero una sola vez
+        // (CUMPLE_ARTE_VISTA, script 059; sin la tabla, una vez por sesion). ?prueba=1 (solo quien gestiona el arte) muestra el
+        // proximo cumpleanero con arte, sin marcarlo, para revisar como se ve.
+        } else if ("cumplearte".equals(b)) {
+            boolean prueba = "1".equals(request.getParameter("prueba"))
+                    && (COMUN.PermisoHelper.tiene(session, "CUMPLE_ARTE_GESTIONAR") || COMUN.PermisoHelper.tiene(session, "USUARIOS_GESTIONAR"));
+            String vId = request.getParameter("visto");
+            if (vId != null) {
+                int idc = Integer.parseInt(vId), anioc = Integer.parseInt(request.getParameter("anio"));
+                @SuppressWarnings("unchecked") java.util.Set<String> vs = (java.util.Set<String>) session.getAttribute("arteCumpleVistos");
+                if (vs == null) { vs = new java.util.HashSet<>(); session.setAttribute("arteCumpleVistos", vs); }
+                vs.add(idc + "-" + anioc);
+                try (PreparedStatement st = cn.prepareStatement(
+                        "INSERT INTO CUMPLE_ARTE_VISTA (ID_USUARIO, ID_CUMPLE, ANIO) SELECT ?, ?, ? FROM DUAL WHERE NOT EXISTS " +
+                        "(SELECT 1 FROM CUMPLE_ARTE_VISTA WHERE ID_USUARIO = ? AND ID_CUMPLE = ? AND ANIO = ?)")) {
+                    st.setInt(1, uid); st.setInt(2, idc); st.setInt(3, anioc); st.setInt(4, uid); st.setInt(5, idc); st.setInt(6, anioc);
+                    st.executeUpdate();
+                } catch (Exception sinTabla) { /* sin script 059: queda solo la marca de sesion */ }
+                aplica = false;
+            } else {
+                java.util.Set<String> vistos = new java.util.HashSet<>();
+                try (PreparedStatement st = cn.prepareStatement("SELECT ID_CUMPLE, ANIO FROM CUMPLE_ARTE_VISTA WHERE ID_USUARIO = ?")) {
+                    st.setInt(1, uid);
+                    try (ResultSet rs = st.executeQuery()) { while (rs.next()) vistos.add(rs.getInt(1) + "-" + rs.getInt(2)); }
+                } catch (Exception sinTabla) { /* sin script 059 */ }
+                @SuppressWarnings("unchecked") java.util.Set<String> vs = (java.util.Set<String>) session.getAttribute("arteCumpleVistos");
+                if (vs != null) vistos.addAll(vs);
+                java.util.Map<Integer, String> vers = COMUN.CumpleArte.versionesArte(cn);
+                int cuantos = 0;
+                for (COMUN.CumpleEnvio.Item it : COMUN.CumpleEnvio.proximos(cn, hoy, prueba ? 21 : 0)) {
+                    if (!it.tieneArte || (prueba && cuantos >= 1) || (!prueba && !it.envio.equals(hoy))) continue;
+                    if (!prueba && vistos.contains(it.idUsuario + "-" + it.anio)) continue;
+                    cuantos++;
+                    html.append("<div class='ca-item' data-id='").append(it.idUsuario).append("' data-anio='").append(it.anio)
+                        .append("' data-nombre='").append(esc(it.nombre)).append("' data-v='").append(esc(vers.get(it.idUsuario)))
+                        .append("' data-fecha='").append(String.format("%02d/%02d", it.cumple.getDayOfMonth(), it.cumple.getMonthValue())).append("'></div>");
+                }
+                if (cuantos == 0) aplica = false;
+            }
+
         // ---------------------------------------------------------------- MIS CLASES (horario de clases del propio usuario)
         } else if ("misclases".equals(b)) {
             List<HORARIOS.HOR_Helper.Solicitud> aprob = HORARIOS.HOR_Helper.aprobadasVigentesDe(cn, uid);

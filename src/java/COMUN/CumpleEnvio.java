@@ -80,6 +80,23 @@ public class CumpleEnvio {
         return r;
     }
 
+    /** Anio de cumpleanos cuyo envio cae en "hoy" para ese usuario (activo, con fecha de cumpleanos), o null. Lo usa el pop-up de Mi dia. */
+    public static Integer anioEnvioHoy(Connection cn, int idUsuario, LocalDate hoy) throws Exception {
+        int[] c = CumpleArte.cumpleDe(cn, idUsuario);
+        if (c == null || c[0] < 1) return null;
+        try (PreparedStatement st = cn.prepareStatement("SELECT COUNT(*) FROM USUARIO WHERE IDUSUARIO = ? AND ESTADO = 'a'")) {
+            st.setInt(1, idUsuario);
+            try (ResultSet rs = st.executeQuery()) { if (!rs.next() || rs.getInt(1) == 0) return null; }
+        }
+        for (int y = hoy.getYear() - 1; y <= hoy.getYear() + 1; y++) {
+            try {
+                LocalDate bd = LocalDate.of(y, c[0], Math.min(c[1], YearMonth.of(y, c[0]).lengthOfMonth()));
+                if (fechaEnvio(bd).equals(hoy)) return y;
+            } catch (Exception e) { /* fecha invalida */ }
+        }
+        return null;
+    }
+
     /** Correos validos de todos los usuarios activos. */
     public static List<String> destinatarios(Connection cn) throws Exception {
         Set<String> out = new LinkedHashSet<>();

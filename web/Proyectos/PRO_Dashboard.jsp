@@ -1430,6 +1430,40 @@ String compania = (String) session.getAttribute("compania");
                             })
                             .catch(function () { });
                     })();
+                    // Arte de cumpleanos en ventana emergente: el dia del envio del correo, una vez por persona. ?probarArte=1 la muestra sin marcarla (solo Marketing/Sistemas).
+                    (function () {
+                        var prueba = location.search.indexOf('probarArte') !== -1;
+                        fetch('PRO_MiDiaBloque.jsp?b=cumplearte' + (prueba ? '&prueba=1' : ''), {credentials: 'same-origin'})
+                            .then(function (r) { return r.status === 200 ? r.text() : ''; })
+                            .then(function (h) {
+                                if (!h || h.indexOf('ca-item') === -1) return;
+                                var tmp = document.createElement('div'); tmp.innerHTML = h;
+                                var items = Array.prototype.slice.call(tmp.querySelectorAll('.ca-item'));
+                                function mostrar() {
+                                    var it = items.shift(); if (!it) return;
+                                    var id = it.getAttribute('data-id'), nombre = (it.getAttribute('data-nombre') || '').replace(/[<>&"]/g, '');
+                                    var ov = document.createElement('div');
+                                    ov.style.cssText = 'position:fixed;inset:0;z-index:1997;background:rgba(20,20,60,.6);display:flex;align-items:center;justify-content:center;padding:16px;';
+                                    var caja = document.createElement('div');
+                                    caja.style.cssText = 'background:#fff;border-radius:16px;max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:16px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)';
+                                    var img = document.createElement('img');
+                                    img.src = '../ArteCumple?id=' + encodeURIComponent(id) + (prueba ? '' : '&hoy=1') + '&v=' + encodeURIComponent(it.getAttribute('data-v') || '');
+                                    img.alt = '\u00a1Feliz cumplea\u00f1os, ' + nombre + '!';
+                                    img.style.cssText = 'width:100%;height:auto;border-radius:10px;display:block;margin:0 auto 12px';
+                                    var bt = document.createElement('button'); bt.type = 'button'; bt.className = 'btn bg-gradient-success text-white mb-0'; bt.textContent = 'Cerrar';
+                                    caja.appendChild(img); caja.appendChild(bt); ov.appendChild(caja); document.body.appendChild(ov);
+                                    img.onerror = function () { if (ov.parentNode) ov.parentNode.removeChild(ov); mostrar(); };   // sin permiso o sin arte: no dejar un cuadro vacio
+                                    var cerrar = function () {
+                                        if (!prueba) fetch('PRO_MiDiaBloque.jsp?b=cumplearte&visto=' + encodeURIComponent(id) + '&anio=' + encodeURIComponent(it.getAttribute('data-anio')), {credentials: 'same-origin'}).catch(function () { });
+                                        if (ov.parentNode) ov.parentNode.removeChild(ov); mostrar();
+                                    };
+                                    bt.onclick = cerrar;
+                                    ov.addEventListener('click', function (e) { if (e.target === ov) cerrar(); });
+                                }
+                                mostrar();
+                            })
+                            .catch(function () { });
+                    })();
                     // Calendario del anio (vacaciones): el mismo fragmento que Mi panel de vacaciones; los botones de anio recargan solo la tarjeta
                     (function () {
                         var cont = document.getElementById('mdCalendario');
