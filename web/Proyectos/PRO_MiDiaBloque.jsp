@@ -774,6 +774,17 @@
                     items.add(new String[]{"fas fa-hand-holding-dollar", "primary", n + (n == 1 ? " anticipo de Auditoría por pagar" : " anticipos de Auditoría por pagar"), ctx + "/Auditoria/AUD_Dashboard.jsp", "Ver"});
                 } } catch (Exception ex) { }
             }
+            // Nuevos ejecutivos notificados por atender (correo, equipo, kit): solo Marketing y Tecnologia (y superadmin), como la tarjeta "Atender notificaciones"
+            {
+                String depto = String.valueOf(session.getAttribute("departamento") == null ? "" : session.getAttribute("departamento"));
+                if ("MARKETING".equals(depto) || "TECNOLOGÍA".equals(depto) || COMUN.PermisoHelper.tiene(session, "SUPERADMIN_ACCESO_TOTAL")) {
+                    try (PreparedStatement st = cn.prepareStatement("SELECT COUNT(*) FROM ADM_NOTIFICACIONES WHERE ESTADO = 'PENDIENTE'");
+                         ResultSet rs = st.executeQuery()) { if (rs.next() && rs.getInt(1) > 0) {
+                        int n = rs.getInt(1);
+                        items.add(new String[]{"fas fa-user-plus", "warning", n + (n == 1 ? " nuevo ejecutivo notificado por atender" : " nuevos ejecutivos notificados por atender"), ctx + "/Proyectos/PRO_Notificaciones.jsp", "Atender"});
+                    } } catch (Exception ex) { }
+                }
+            }
             // Tecnología: tickets sin tomar y mantenimientos
             if (COMUN.PermisoHelper.tiene(session, "SOPORTES_ATENDER")) {
                 try (PreparedStatement st = cn.prepareStatement("SELECT COUNT(*) FROM SOP_SOPORTE_CAB WHERE ESTADO = 'PENDIENTE'");
