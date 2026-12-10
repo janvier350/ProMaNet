@@ -2,25 +2,13 @@
     Document   : cerrar
     Created on : mar 29, 2017, 4:04:50 p.m.
     Author     : Janvier
+    Cierra la sesion y manda al login. La redireccion la hace el servidor (no depende de JavaScript) y la pagina no se guarda en cache.
 --%>
-
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<!DOCTYPE html>
-
-<% session.invalidate(); //cierra la session%>
-<html>
-    <head>
-        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-        <title>Sistema | Cerrar Sesión</title>
-        <link rel="stylesheet" href="css/bootstrap.min.css"> 
-            <!--<link rel="stylesheet" href="css/portalv2.css">-->
-    </head>
-    <body>
-         
-        
-    </body>
-     <script type="text/javascript">
-            
-            location.href = 'index.jsp';
-        </script>
-</html>
+<%
+    response.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0");
+    response.setHeader("Pragma", "no-cache");
+    response.setDateHeader("Expires", 0);
+    try { session.invalidate(); } catch (IllegalStateException ya) { /* la sesion ya estaba cerrada */ }
+    response.sendRedirect(request.getContextPath() + "/index.jsp");
+%>

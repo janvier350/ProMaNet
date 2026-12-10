@@ -53,7 +53,7 @@ String compania = (String) session.getAttribute("compania");
              return;
              }
              if(!COMUN.PermisoHelper.tiene(session, "CONTROL_ACCESO")){
-                    response.sendRedirect("sesionInvalida.jsp");
+                    response.sendRedirect("../sesionInvalida.jsp");
                     return;
              }
 
