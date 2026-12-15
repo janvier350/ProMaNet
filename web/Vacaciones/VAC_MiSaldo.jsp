@@ -533,6 +533,7 @@
                                                         while (rsSol.next()) {
                                                             haySol = true;
                                                             String estadoSol = rsSol.getString(6);
+                                                            boolean cancelada = "CANCELADO".equals(estadoSol);
                                                             boolean jefeAprobado = !"PENDIENTE_JEFE".equals(estadoSol) && !"RECHAZADO_JEFE".equals(estadoSol);
                                                             boolean jefeRechazado = "RECHAZADO_JEFE".equals(estadoSol);
                                                             boolean adminAlcanzado = jefeAprobado;
@@ -540,13 +541,16 @@
                                                             boolean adminRechazado = "RECHAZADO_ADMIN".equals(estadoSol);
                                                             String motivoRechazo = jefeRechazado ? rsSol.getString(8) : (adminRechazado ? rsSol.getString(9) : null);
                                                     %>
-                                                    <tr>
+                                                    <tr<%= cancelada ? " style=\"opacity:.6\"" : "" %>>
                                                         <td><p class="text-xs mb-0"><%=rsSol.getString(1)%></p></td>
                                                         <td><p class="text-xs mb-0"><%=rsSol.getString(2)%></p></td>
                                                         <td><p class="text-xs mb-0"><%=rsSol.getString(3)%></p></td>
                                                         <td><p class="text-xs mb-0"><%=rsSol.getString(4)%></p></td>
                                                         <td class="text-center"><p class="text-xs font-weight-bold mb-0"><%=fmt2(rsSol.getDouble(5))%></p></td>
                                                         <td>
+                                                            <% if (cancelada) { %>
+                                                            <span class="badge badge-sm bg-gradient-secondary"><i class="fa fa-ban me-1"></i>Cancelada</span>
+                                                            <% } else { %>
                                                             <div class="d-flex align-items-center gap-1 flex-wrap">
                                                                 <span class="badge badge-sm bg-gradient-success" title="Solicitante"><i class="fa fa-check"></i> Solicitante</span>
                                                                 <i class="fa fa-arrow-right text-xs text-secondary"></i>
@@ -568,18 +572,32 @@
                                                                 <span class="badge badge-sm bg-gradient-secondary" title="Administracion"><i class="fa fa-circle"></i> Admin.</span>
                                                                 <% } %>
                                                             </div>
+                                                            <% } %>
                                                         </td>
                                                         <td><p class="text-xs mb-0"><%=motivoRechazo != null ? motivoRechazo : "-"%></p></td>
                                                         <td class="text-center">
+                                                            <div class="d-flex justify-content-center gap-1">
                                                             <% if ("PENDIENTE_JEFE".equals(estadoSol)) { %>
                                                             <button type="button" class="btn btn-xs btn-outline-warning py-1 btn-editar-solicitud" title="Editar las fechas (mientras tu jefe no la haya aprobado)"
                                                                     data-id="<%=rsSol.getString(7)%>" data-desde="<%=rsSol.getString(10)%>" data-hasta="<%=rsSol.getString(11)%>">
                                                                 <i class="fa fa-pencil"></i>
                                                             </button>
                                                             <% } %>
+                                                            <% if ("PENDIENTE_JEFE".equals(estadoSol)) { %>
+                                                            <form action="../VAC_CancelarSolicitud" method="POST" class="d-inline m-0"
+                                                                  onsubmit="return confirm('¿Seguro que deseas cancelar esta solicitud de vacaciones? Tus días volverán a tu saldo.');">
+                                                                <input type="hidden" name="idSolicitud" value="<%=rsSol.getString(7)%>">
+                                                                <button type="submit" class="btn btn-xs btn-outline-danger py-1" title="Cancelar esta solicitud (mientras tu jefe no la haya aprobado)">
+                                                                    <i class="fa fa-ban"></i>
+                                                                </button>
+                                                            </form>
+                                                            <% } %>
+                                                            <% if (!cancelada) { %>
                                                             <a class="btn btn-xs btn-outline-info py-1" href="../VAC_ImprimirSolicitud?id=<%=rsSol.getString(7)%>" target="_blank">
                                                                 <i class="fa fa-print"></i>
                                                             </a>
+                                                            <% } %>
+                                                            </div>
                                                         </td>
                                                     </tr>
                                                     <%
