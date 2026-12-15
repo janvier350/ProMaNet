@@ -524,7 +524,8 @@
                                                 try (PreparedStatement stSol = cnSol.prepareStatement(
                                                         "SELECT TO_CHAR(FECHA_SOLICITUD,'DD/MM/YYYY'), NUM_PERIODO, " +
                                                         "TO_CHAR(FECHA_DESDE,'DD/MM/YYYY'), TO_CHAR(FECHA_HASTA,'DD/MM/YYYY'), " +
-                                                        "DIAS_SOLICITADOS, ESTADO, ID_SOLICITUD, COMENTARIO_JEFE, COMENTARIO_ADMIN " +
+                                                        "DIAS_SOLICITADOS, ESTADO, ID_SOLICITUD, COMENTARIO_JEFE, COMENTARIO_ADMIN, " +
+                                                        "TO_CHAR(FECHA_DESDE,'YYYY-MM-DD'), TO_CHAR(FECHA_HASTA,'YYYY-MM-DD') " +
                                                         "FROM VAC_SOLICITUD WHERE ID_USUARIO = ? ORDER BY FECHA_SOLICITUD DESC")) {
                                                     stSol.setInt(1, idUsuarioSesion);
                                                     try (ResultSet rsSol = stSol.executeQuery()) {
@@ -570,6 +571,12 @@
                                                         </td>
                                                         <td><p class="text-xs mb-0"><%=motivoRechazo != null ? motivoRechazo : "-"%></p></td>
                                                         <td class="text-center">
+                                                            <% if ("PENDIENTE_JEFE".equals(estadoSol)) { %>
+                                                            <button type="button" class="btn btn-xs btn-outline-warning py-1 btn-editar-solicitud" title="Editar las fechas (mientras tu jefe no la haya aprobado)"
+                                                                    data-id="<%=rsSol.getString(7)%>" data-desde="<%=rsSol.getString(10)%>" data-hasta="<%=rsSol.getString(11)%>">
+                                                                <i class="fa fa-pencil"></i>
+                                                            </button>
+                                                            <% } %>
                                                             <a class="btn btn-xs btn-outline-info py-1" href="../VAC_ImprimirSolicitud?id=<%=rsSol.getString(7)%>" target="_blank">
                                                                 <i class="fa fa-print"></i>
                                                             </a>
@@ -640,6 +647,33 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
                     <button type="submit" class="btn btn-warning btn-sm" id="btnEnviarSolicitud"><i class="fa fa-paper-plane me-1"></i>Enviar Solicitud</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<%-- Modal: editar fechas de una solicitud pendiente del jefe --%>
+<div class="modal fade" id="modalEditarSolicitud" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form action="../VAC_EditarSolicitud" method="post" id="formEditarSolicitud">
+                <input type="hidden" name="idSolicitud" id="edSolId">
+                <div class="modal-header" style="background:#f0ad4e;">
+                    <h5 class="modal-title text-white"><i class="fa fa-pencil me-2"></i>Editar solicitud de vacaciones</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="filter:invert(1) brightness(2);"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-sm text-muted mb-3">Puedes cambiar las fechas mientras tu jefe directo no la haya aprobado ni rechazado. Se vuelven a validar tus d&iacute;as disponibles.</p>
+                    <div class="row">
+                        <div class="col-6 form-group mb-3"><label>Fecha desde</label><input type="date" name="fechaDesde" id="edFechaDesde" class="form-control" required></div>
+                        <div class="col-6 form-group mb-3"><label>Fecha hasta</label><input type="date" name="fechaHasta" id="edFechaHasta" class="form-control" required></div>
+                    </div>
+                    <div id="edResumen" class="alert alert-secondary py-2 px-3 mb-0" style="display:none;"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-warning btn-sm" id="edBtnGuardar"><i class="fa fa-save me-1"></i>Guardar cambios</button>
                 </div>
             </form>
         </div>
@@ -718,6 +752,32 @@
 
         inputDesde.addEventListener('change', revisar);
         inputHasta.addEventListener('change', revisar);
+    })();
+</script>
+<script>
+    (function () {
+        var d = document.getElementById('edFechaDesde'), h = document.getElementById('edFechaHasta'), res = document.getElementById('edResumen'), btn = document.getElementById('edBtnGuardar');
+        if (!d) return;
+        var FACTOR = 15 / 11;
+        function pf(v) { if (!v) return null; var p = v.split('-'); return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); }
+        function habiles(a, b) { var n = 0, x = new Date(a); while (x <= b) { var w = x.getDay(); if (w !== 0 && w !== 6) n++; x.setDate(x.getDate() + 1); } return n; }
+        function revisar() {
+            var a = pf(d.value), b = pf(h.value); res.style.display = 'none'; btn.disabled = false;
+            if (!a || !b || b < a) return;
+            var dc = Math.round((b - a) / 86400000) + 1, dh = habiles(a, b);
+            res.style.display = '';
+            if (dh === 0) { res.innerHTML = '<i class="fa fa-exclamation-triangle me-1"></i> El rango no contiene d&iacute;as h&aacute;biles (L-V).'; btn.disabled = true; return; }
+            res.innerHTML = 'Periodo: <b>' + dc + '</b> d&iacute;a(s) calendario &middot; <b>' + dh + '</b> h&aacute;bil(es)<br><i class="fa fa-info-circle me-1"></i> Se descontar&aacute;n <b>' + (Math.round(dh * FACTOR * 100) / 100).toFixed(2) + '</b> d&iacute;as del saldo (' + dh + ' &times; 1.3636)';
+        }
+        d.addEventListener('change', revisar); h.addEventListener('change', revisar);
+        Array.prototype.forEach.call(document.querySelectorAll('.btn-editar-solicitud'), function (b) {
+            b.addEventListener('click', function () {
+                document.getElementById('edSolId').value = b.getAttribute('data-id');
+                d.value = b.getAttribute('data-desde'); h.value = b.getAttribute('data-hasta');
+                revisar();
+                new bootstrap.Modal(document.getElementById('modalEditarSolicitud')).show();
+            });
+        });
     })();
 </script>
 </body>
