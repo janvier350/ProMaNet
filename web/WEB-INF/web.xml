@@ -23,4 +23,9 @@
             <include-coda>/_navidad_luces.jspf</include-coda>
         </jsp-property-group>
     </jsp-config>
+    <!-- Pagina de "no encontrado" con el diseño de ProMaNet (en vez de la pantalla gris de Tomcat) -->
+    <error-page>
+        <error-code>404</error-code>
+        <location>/NotFoundPage_404.jsp</location>
+    </error-page>
 </web-app>
