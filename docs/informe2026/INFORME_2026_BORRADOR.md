@@ -151,9 +151,9 @@ En este informe se detallan las actividades y proyectos completados más relevan
 4. **ProMaNet — migración a la nube:** **[CONFIRMAR estado]**.
 5. **[COMPLETAR]** Pendientes de infraestructura y de otras aplicaciones.
 
-# III. Desafíos y Soluciones
+## IV. Desafíos y Soluciones
 
-## 1. Desafíos encarados **[CONFIRMAR / COMPLETAR]**
+### 1. Desafíos encarados **[CONFIRMAR / COMPLETAR]**
 
 - Compatibilidad con la versión de Oracle en producción (sin funciones modernas de paginación), resuelta adaptando las consultas.
 - Control de acceso heredado por cargo, que dejaba pantallas visibles a quien no correspondía: sustituido por el módulo de permisos.
@@ -161,16 +161,16 @@ En este informe se detallan las actividades y proyectos completados más relevan
 - Despliegue manual desde un equipo de oficina, con riesgo de diferencias entre versiones.
 - **[COMPLETAR]** Cortes eléctricos, robos de equipos, servidores caídos u otros retos del año.
 
-# IV. Mejoras Propuestas
+## V. Mejoras Propuestas
 
-## 1. Áreas de mejora identificadas
+### 1. Áreas de mejora identificadas
 
 - Ambiente de pruebas separado de producción y despliegue automatizado.
 - Respaldos automáticos y verificados de la base de datos y de las aplicaciones.
 - Dependencia de correo en un hosting con límites de espacio.
 - **[COMPLETAR]** Equipos al final de su vida útil y presupuesto de reposición.
 
-## 2. Propuestas de mejora
+### 2. Propuestas de mejora
 
 - Ambiente de pruebas y despliegue controlado para ProMaNet.
 - Completar el inventario de Marketing y el control de gastos por departamento.
@@ -178,7 +178,7 @@ En este informe se detallan las actividades y proyectos completados más relevan
 - Concluir la migración de base de datos a la nube, si se aprueba.
 - **[COMPLETAR]** Adquisición de equipos y repuestos, y plan de mantenimiento 2027.
 
-# V. Conclusiones
+## VI. Conclusiones
 
 Hemos logrado usar los recursos al alcance para suplir las necesidades de la organización, entre ellas:
 
@@ -186,7 +186,7 @@ Hemos logrado usar los recursos al alcance para suplir las necesidades de la org
 - Se redujo el trabajo manual en procesos como vacaciones, anticipos, inventarios y tickets de soporte.
 - **[COMPLETAR]** Conclusiones de infraestructura, soporte y otras aplicaciones.
 
-# VI. Planificación para el Próximo Año (2027)
+## VII. Planificación para el Próximo Año (2027)
 
 - Completar los pendientes de este informe (sección III).
 - Ambiente de pruebas, respaldos y despliegue controlado.
