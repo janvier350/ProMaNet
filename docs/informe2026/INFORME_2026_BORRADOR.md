@@ -5,7 +5,7 @@ author: "Santiago Varas Herrera — Overclocking"
 date: "[COMPLETAR: fecha de entrega] de diciembre de 2026"
 ---
 
-> **Cómo leer este borrador.** Sigue la estructura de los informes 2024 y enero–julio 2025. Lo marcado **[COMPLETAR]** o **[CONFIRMAR]** debes aportarlo o validarlo tú. Fuentes usadas: historial de cambios de ProMaNet (mayo–diciembre 2026), reporte de tickets 2026 (enero a 14 de octubre en detalle; totales hasta diciembre), y la documentación de Detallia y Tango. **Aún falta el detalle de agosto–diciembre 2025** (no está en el historial ni en el reporte de tickets enviado) y los tickets del 14 de octubre al 31 de diciembre de 2026.
+> **Cómo leer este borrador.** Sigue la estructura de los informes 2024 y enero–julio 2025. Lo marcado **[COMPLETAR]** o **[CONFIRMAR]** debes aportarlo o validarlo tú. Fuentes: historial de cambios de ProMaNet (mayo–diciembre 2026), tickets de agosto–diciembre 2025 y de enero a diciembre 2026, y la documentación de Detallia y Tango. Los recuadros grises «INSERTAR AQUÍ» son los lugares de las fotos y capturas de evidencia: clic derecho sobre la imagen → *Cambiar imagen*. **Falta el texto de los tickets de 2026 posteriores al 14 de octubre** (solo tenemos sus totales).
 
 # Resumen Ejecutivo
 
@@ -16,7 +16,7 @@ Durante el periodo se brindó soporte técnico integral (servidores y nube de re
 
 **Principales logros:**
 
-- **Soporte atendido:** en 2026 se registraron **289 tickets**, de los cuales **269 (93 %) quedaron atendidos**; el 76 % fue de prioridad alta. **[COMPLETAR]** cifras de agosto–diciembre 2025.
+- **Soporte atendido:** entre agosto 2025 y diciembre 2026 se registraron **330 tickets** (41 en agosto–diciembre 2025 y 289 en 2026); **310 (94 %) quedaron atendidos** y el resto está en progreso, pendiente o fue cancelado por el usuario. Más de tres cuartas partes fueron de prioridad alta.
 - **Nube de respaldo propia:** puesta en marcha de **dos servidores Nextcloud nuevos** (oficinas Kennedy 401–403 con 16 TB y oficina Romería con 12 TB) que reemplazan los servidores temporales.
 - **ProMaNet** pasó de agenda y proyectos a plataforma de gestión: permisos por rol/departamento/usuario, inventarios, soportes, vacaciones, anticipos, movilización, legal, capacitaciones y tablero «Mi día», con comunicación automática por correo.
 - **Tango**: sistema de control de caja con 6 cajas/oficinas, auditoría completa, exportación a Excel/PDF y carga histórica de Romería.
@@ -33,6 +33,8 @@ En este informe se detallan las actividades y proyectos completados más relevan
 
 ### A. Aplicación ProMaNet
 
+![Figura No. 1 ProMaNet en producción: tablero «Mi día»](img/placeholder_4.png){ width=55% }
+
 **1. Control de acceso y seguridad (módulo de permisos).** Se reemplazó el control por cargo por un sistema de permisos por **rol, departamento y usuario**; se corrigieron accesos indebidos detectados en una revisión de seguridad; se creó el **Panel de Sistemas** (usuarios, permisos por usuario y por departamento) y una **matriz de accesos** que muestra quién tiene acceso a qué módulo. Se agregó un **tablero de actividad de usuarios** (uso por departamento y tipo de dispositivo).
 
 - Fecha de Inicio: Julio
@@ -43,7 +45,7 @@ En este informe se detallan las actividades y proyectos completados más relevan
 
 - Fecha de Inicio: Junio
 - Fecha de Finalización: Octubre
-- Resultados: control del consumo de suministros por departamento y alertas antes de quedarse sin stock. **[CONFIRMAR]** Cierra el pendiente «Inventario de suministros» del informe 2025 (avance 70 %).
+- Resultados: control del consumo de suministros por departamento y alertas antes de quedarse sin stock. Cierra el pendiente «Inventario de suministros» del informe 2025 (avance 70 %).
 
 **3. Inventario de equipos, periféricos y mantenimiento preventivo.** Estado «Backup Oficina» con custodio, acta de entrega con foto del equipo, módulo de **periféricos** (mouse, teclado, cargador), filtros y exportación a Excel/PDF con encabezado institucional y **seguimiento de mantenimiento preventivo** (periodicidad automática, aviso al usuario, solicitud por ticket y programación escalonada).
 
@@ -55,7 +57,9 @@ En este informe se detallan las actividades y proyectos completados más relevan
 
 - Fecha de Inicio: Junio
 - Fecha de Finalización: Octubre
-- Resultados: seguimiento completo de cada solicitud y base de datos para medir tiempos de atención. **[COMPLETAR con cifras de tickets del año: ver consultas SQL.]**
+- Resultados: seguimiento completo de cada solicitud y datos para medir tiempos de atención (ver «Soporte en cifras»).
+
+![Figura No. 2 ProMaNet Soportes: lista y dashboard de tickets](img/placeholder_7.png){ width=55% }
 
 **5. Módulo de Vacaciones.** Fecha de ingreso y jefe directo por empleado, motor de cálculo de saldo (Art. 69 del Código de Trabajo, factor 15/11), solicitud con validaciones, aprobación del jefe y de Administración, **documento imprimible con firmas**, solicitudes anticipadas y de días ya gozados, permisos por horas con descargo a vacaciones, grupos de gestión por oficina, tablero con gráficos y calendario anual. En diciembre se agregó **editar y cancelar** una solicitud mientras el jefe no la apruebe.
 
@@ -99,11 +103,13 @@ En este informe se detallan las actividades y proyectos completados más relevan
 - Fecha de Finalización: Diciembre
 - Resultados: menos consultas repetidas a soporte y una imagen uniforme.
 
+![Figura No. 3 Página de sesión expirada rediseñada](img/pagina_sesion_expirada.png){ width=55% }
+
 **12. Base de datos y despliegue.** Documentación de la estructura (scripts Oracle y MySQL), DDL limpio y configuración de conexión externalizada para una futura migración a Oracle Autonomous Database. En el año se aplicaron **60 scripts de base de datos** versionados.
 
 - Fecha de Inicio: Julio
 - Fecha de Finalización: Octubre
-- Resultados: cambios de base de datos documentados y repetibles. **[CONFIRMAR]** Estado real de la migración a la nube.
+- Resultados: cambios de base de datos documentados y repetibles. La migración a la nube **no se ha realizado** (requiere inversión).
 
 *Dato de respaldo:* de mayo a diciembre el repositorio registra más de **300 cambios** aplicados a ProMaNet.
 
@@ -143,13 +149,33 @@ En este informe se detallan las actividades y proyectos completados más relevan
 
 - Fecha de Inicio: Enero 2026 (continuo)
 - Fecha de Finalización: Diciembre 2026
-- Resultados: 269 tickets atendidos en 2026.
+- Resultados: 269 tickets atendidos en 2026 y 41 en agosto–diciembre 2025.
 
-**7. [COMPLETAR]** Otras actividades: sitios web (buadnet.com.ec y otros), asesorías, LAN/Wi‑Fi, compras de equipos, **agosto–diciembre 2025**.
+![Figura No. 4 Equipos reacondicionados y mantenimiento](img/placeholder_8.png){ width=55% }
+
+**7. Soporte de agosto a diciembre de 2025.** Del reporte de tickets (#278 a #320, 41 solicitudes, todas atendidas) destacan:
+
+- **Respaldos y nube:** ampliación del espacio de disco del servidor Nextcloud, inventario del volumen de los discos de respaldo y configuración para compartir carpetas de la nube entre usuarios (agosto; #288, #292, #293).
+- **Cámaras:** revisión de acceso a las grabaciones del DVR de la oficina 403 desde la aplicación y desde la web (agosto; #294).
+- **Seguridad del correo:** análisis de correos sospechosos con supuesta información confidencial (agosto; #291) y atención a correos que no se enviaban o no llegaban a todos los destinatarios (agosto–noviembre; #280, #281, #316); creación de correo y firma para personal nuevo (octubre; #304).
+- **Equipos:** preparación de laptops nuevas y de una Mac, compra de equipo para personal nuevo, verificación de a quién se asignaron las laptops compradas en 2024, y reparaciones por batería, cargador, teclado, pantalla y apagados imprevistos (agosto–noviembre; #282, #296, #303, #305, #307–#309, #314).
+- **Impresión y software:** instalación y reparación de impresoras (matriciales y multifunción, Kennedy y Romería) y actualización/instalación de programas (agosto–diciembre; #279, #298, #299, #310, #312, #313, #315, #317–#320).
+
+- Fecha de Inicio: Agosto 2025
+- Fecha de Finalización: Diciembre 2025
+- Resultados: los 41 tickets de agosto a diciembre de 2025 quedaron atendidos. **[COMPLETAR]** otras actividades del periodo que no pasan por tickets (sitios web, compras, asesorías, LAN/Wi‑Fi).
+
+![Figura No. 5 Servidor Nextcloud de la oficina Kennedy (401–403)](img/placeholder_1.png){ width=55% }
+
+![Figura No. 6 Servidor Nextcloud de la oficina Romería](img/placeholder_2.png){ width=55% }
+
+![Figura No. 7 Administrador de Nextcloud: usuarios y espacio](img/placeholder_3.png){ width=55% }
 
 ### C. Otras aplicaciones
 
 #### Tango — Control de Caja
+
+![Figura No. 8 Tango en producción: inicio con las cajas](img/placeholder_5.png){ width=55% }
 
 Sistema web de control de caja chica y flujo de caja para recepción, administración y gerencia: registro, aprobación y reporte de ingresos y gastos de efectivo por caja/oficina, en reemplazo del control manual en Excel. Opera en `buadnet.com.ec/Tango` (PHP 8 y MySQL en hosting cPanel) con despliegue automático desde GitHub. La aplicación ya operaba antes (como «Flujo_caja») y se renombró a Tango hacia junio 2026.
 
@@ -173,6 +199,8 @@ Sistema web de control de caja chica y flujo de caja para recepción, administra
 
 #### Detallia
 
+![Figura No. 9 Detallia en producción: dashboard](img/placeholder_6.png){ width=55% }
+
 Sistema interno de **Buadnet** para gestionar clientes corporativos, kits de obsequios, compras a proveedores, inventario, entregas y rutas, que reemplaza el manejo disperso en hojas de cálculo. Opera en `buadnet.com.ec/Detallia` (PHP y MySQL/MariaDB sobre el hosting cPanel del cliente; plantilla Minia). Desarrollo iniciado en **julio 2026**; roles Administrador, Jefe y Asistente.
 
 - **Accesos y seguridad:** usuarios, roles, permisos y bitácora de auditoría (usuario, dispositivo e IP).
@@ -185,9 +213,11 @@ Sistema interno de **Buadnet** para gestionar clientes corporativos, kits de obs
 
 **[COMPLETAR]** Otras aplicaciones del periodo (GastReport, TODO_ZEN, páginas web) si hubo trabajo.
 
-### D. Soporte en cifras (tickets de ProMaNet, 2026)
+### D. Soporte en cifras (tickets de ProMaNet)
 
-*Totales de enero a diciembre (corte: 17 de diciembre). Fuente: reporte de tickets.*
+**Agosto – diciembre 2025:** **41 tickets** (agosto 16, septiembre 7, octubre 12, noviembre 3, diciembre 3), **todos atendidos (100 %)**; 35 de prioridad alta, 5 media y 1 baja. Por tipo (aprox.): equipos de cómputo 27 %, correo 24 %, impresoras 22 %, instalación de software 17 %, respaldos y nube 7 % y cámaras 2 %.
+
+**Enero – diciembre 2026** *(corte: 17 de diciembre; fuente: reporte de tickets)*:
 
 | Mes | Enero | Feb | Mar | Abr | May | Jun | Jul | Ago | Sep | Oct | Nov | Dic* |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -226,6 +256,8 @@ Sistema interno de **Buadnet** para gestionar clientes corporativos, kits de obs
 | Red, internet y Wi‑Fi / cuentas y accesos | 4 % |
 | Otros | 6 % |
 
+**Total del periodo (agosto 2025 – diciembre 2026): 330 tickets, 310 atendidos (94 %).**
+
 **Atendidos por:** Javier Varas Herrera (39 tickets) y Christian Paul Varas Herrera (26); 224 tickets no tienen técnico asignado en el sistema porque la asignación se empezó a registrar después **[CONFIRMAR]**.
 
 **Tiempos:** el promedio de horas hasta el reporte técnico bajó de más de 300 h en marzo–julio (algunos tickets quedaron abiertos mucho tiempo) a 56–154 h entre junio y diciembre, con 94 h en noviembre. **[CONFIRMAR]** si se presenta esta métrica, porque incluye tickets cerrados tarde.
@@ -236,25 +268,26 @@ Sistema interno de **Buadnet** para gestionar clientes corporativos, kits de obs
 
 | Objetivo planteado | Estado |
 |---|---|
-| Terminar el módulo de Inventario de suministros (ProMaNet) | **Cumplido** (jun–oct 2026) **[CONFIRMAR]** |
+| Terminar el módulo de Inventario de suministros (ProMaNet) | **Cumplido** (jun–oct 2026) |
+| Inventario para Marketing (kits y obsequios) | **Cumplido**, con la aplicación **Detallia** (desde julio 2026) |
+| Configurar en oficina Romería los usuarios de Auditoría y Administración | **Cumplido** |
+| Nuevos requerimientos del SRI en GastReport | **Completado**; la aplicación ya no se usa y está en planes de una nueva versión |
 | Plan de contingencia de respaldos con servidores temporales (Nextcloud) | **Superado**: servidores Nextcloud definitivos para Kennedy y Romería (mayo 2026) |
 | Terminar de desarrollar funcionalidades de gestión administrativa y de proyectos | Cumplido en gran parte: vacaciones, anticipos, movilización, legal, capacitaciones; además Tango y Detallia |
 | Manual de procedimientos y aceptación de datos personales | Parcial: aviso LOPDP en el inicio de sesión de ProMaNet (jun 2026) **[CONFIRMAR manual y aceptación]** |
 
-### Pendientes del informe anterior **[CONFIRMAR avance %]**
+### Pendientes del informe anterior
 
-1. Inventario para Marketing — avance en 2025: 30 %. Hoy: **[CONFIRMAR]**.
-2. Configurar en oficina Romería los usuarios de Auditoría y Administración — avance en 2025: 80 %. Hoy: en gran parte resuelto (caja Romería en Tango, anticipos y suministros para Romería y servidor Nextcloud propio) **[CONFIRMAR]**.
-3. Habilitar plataforma de correos masivos para promocionales — **[CONFIRMAR]**.
-4. Nuevos requerimientos del SRI en GastReport — **[CONFIRMAR]**.
+1. Plataforma de correos masivos para promocionales — **en manos del departamento de Marketing**.
 
 ## III. Actividades y Proyectos Pendientes
 
-1. **Respaldos automáticos y verificados** de las bases de datos de Tango y Detallia (hoy sin respaldo automático) y de ProMaNet. Avance: **[CONFIRMAR]**.
-2. **Tango:** columna de ubicación (geo-IP) en auditoría (~90 %); filtro por secuencia en Excel y validación (0 %); depuración de catálogos obsoletos (0 %).
-3. **Detallia:** ambiente de pruebas separado y migraciones automatizadas (hoy manuales en phpMyAdmin).
-4. **ProMaNet:** recordatorios de anticipos (confirmación, aviso de pago, cierre de plazo); mover series completas en la Agenda legal; cancelar vacaciones ya aprobadas con flujo de aprobación; estado de la migración a la nube **[CONFIRMAR]**.
-5. **[COMPLETAR]** Pendientes de infraestructura y de otras aplicaciones.
+1. **Respaldos automáticos de las bases de datos** de ProMaNet, Tango y Detallia: aún no se cuenta con ellos. Es la prioridad principal de 2027.
+2. **Tango:** columna de ubicación (geo-IP) en auditoría (~90 %); filtro por secuencia en Excel y validación (0 %); depuración de catálogos obsoletos (0 %). Sin cambios.
+3. **Detallia:** ambiente de pruebas separado y migraciones automatizadas (hoy manuales en phpMyAdmin). Sin cambios.
+4. **ProMaNet:** recordatorios de anticipos (confirmación, aviso de pago, cierre de plazo), mover series completas en la Agenda legal y cancelar vacaciones ya aprobadas con flujo de aprobación.
+5. **Migración de ProMaNet a base de datos en la nube:** aún no realizada; **requiere inversión**.
+6. **Infraestructura:** reposición de equipos al final de su vida útil y repuestos para servidores locales (requiere presupuesto) **[CONFIRMAR]**.
 
 ## IV. Desafíos y Soluciones
 
@@ -267,7 +300,10 @@ Sistema interno de **Buadnet** para gestionar clientes corporativos, kits de obs
 - **Carga histórica de Romería:** el Excel traía una fila «Total» que duplicaba sumas; se filtró y se agregó un proceso en dos pasos (prueba y confirmación).
 - **Correo:** rebotes por reglas RBL, direcciones inválidas que bloqueaban envíos masivos y un buzón de hosting lleno (límite de espacio e inodos).
 - **Compatibilidad** con la versión de Oracle en producción (sin funciones modernas de paginación) y control de acceso heredado por cargo, sustituido por permisos.
-- **[COMPLETAR]** Cortes eléctricos, robos de equipos u otros retos de 2025–2026.
+- **Espacio de respaldo:** falta de espacio en el servidor Nextcloud (ampliado en agosto 2025) y necesidad de inventariar los discos de respaldo.
+- **Correos sospechosos y de entrega:** revisión de mensajes con supuesta información confidencial y correos que no llegaban a todos los destinatarios.
+- **Fallas de hardware** en equipos con varios años de uso (batería, cargador, teclado, pantalla, apagados).
+- **[COMPLETAR]** Cortes eléctricos, robos de equipos u otros retos.
 
 ## V. Mejoras Propuestas
 
@@ -286,8 +322,8 @@ Sistema interno de **Buadnet** para gestionar clientes corporativos, kits de obs
 - Crear un ambiente de pruebas para ProMaNet, Tango y Detallia.
 - Alertas automáticas de caída del sitio y de fallos de despliegue.
 - Changelog y versionado legibles para gerencia.
-- Completar el inventario de Marketing y más avisos automáticos en ProMaNet.
-- Concluir, si se aprueba, la migración de ProMaNet a base de datos en la nube.
+- Más avisos automáticos en ProMaNet (anticipos, vacaciones, mantenimientos).
+- Evaluar la inversión para migrar ProMaNet a base de datos en la nube (hoy no aprobada).
 - **[COMPLETAR]** Adquisición de equipos y repuestos y plan de mantenimiento 2027.
 
 ## VI. Conclusiones
@@ -298,7 +334,8 @@ Hemos logrado usar los recursos al alcance para suplir las necesidades de la org
 - **Tres aplicaciones en producción** (ProMaNet, Tango y Detallia) que reemplazan controles manuales en hojas de cálculo y dejan trazabilidad.
 - **93 % de los tickets de 2026 atendidos**, con apoyo de un sistema de seguimiento propio.
 - Aplicaciones respaldadas en control de versiones, con despliegue automatizado en Tango.
-- **[COMPLETAR]** Conclusiones de infraestructura y del periodo agosto–diciembre 2025.
+- Continuidad del soporte en todo el periodo: **41 de 41 tickets atendidos en agosto–diciembre 2025**.
+- **[COMPLETAR]** Otras conclusiones de infraestructura.
 
 ## VII. Planificación para el Próximo Año (2027)
 
