@@ -143,7 +143,7 @@ En este informe se detallan las actividades y proyectos completados más relevan
 
 - Fecha de Inicio: Febrero 2026
 - Fecha de Finalización: Septiembre 2026 (tickets #344, #430, #463, #498, #507, #516, #527)
-- Resultados: servicio estable en las tres oficinas. **[COMPLETAR]** LAN/Wi‑Fi nuevos, si los hubo.
+- Resultados: servicio estable en las tres oficinas.
 
 **6. Soporte a usuarios y mantenimiento de equipos.** Instalación y reparación de software, impresoras, asignación y reposición de computadoras, reacondicionamiento y mantenimiento preventivo (ahora con seguimiento en ProMaNet). Ver cifras en la sección «Soporte en cifras».
 
@@ -163,7 +163,7 @@ En este informe se detallan las actividades y proyectos completados más relevan
 
 - Fecha de Inicio: Agosto 2025
 - Fecha de Finalización: Diciembre 2025
-- Resultados: los 41 tickets de agosto a diciembre de 2025 quedaron atendidos. **[COMPLETAR]** otras actividades del periodo que no pasan por tickets (sitios web, compras, asesorías, LAN/Wi‑Fi).
+- Resultados: los 41 tickets de agosto a diciembre de 2025 quedaron atendidos. **[COMPLETAR]** otras actividades del periodo que no pasan por tickets (sitios web, compras, asesorías).
 
 ![Figura No. 5 Servidor Nextcloud de la oficina Kennedy (401–403)](img/placeholder_1.png){ width=55% }
 
