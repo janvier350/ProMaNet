@@ -344,6 +344,7 @@ Hemos logrado usar los recursos al alcance para suplir las necesidades de la org
 - Ambiente de pruebas, monitoreo y alertas para las aplicaciones.
 - Completar los pendientes de este informe (sección III).
 - Nuevas funcionalidades de ProMaNet, Tango y Detallia según prioridades de las áreas **[COMPLETAR]**.
+- **Licencias:** formalizar el acuerdo de licencia de uso de las aplicaciones propias y revisar las licencias de plantillas y librerías de terceros.
 - Mantenimiento preventivo programado de equipos y servidores.
 - **[COMPLETAR]** Metas de infraestructura y de otras aplicaciones.
 
