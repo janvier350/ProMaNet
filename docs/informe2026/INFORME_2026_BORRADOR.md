@@ -16,7 +16,7 @@ Durante el periodo se brindó soporte técnico integral (servidores y nube de re
 
 **Principales logros:**
 
-- **Soporte atendido:** entre agosto 2025 y diciembre 2026 se registraron **330 tickets** (41 en agosto–diciembre 2025 y 289 en 2026); **310 (94 %) quedaron atendidos** y el resto está en progreso, pendiente o fue cancelado por el usuario. Más de tres cuartas partes fueron de prioridad alta.
+- **Soporte atendido:** entre agosto 2025 y diciembre 2026 se registraron **333 tickets** (41 en agosto–diciembre 2025 y 292 en 2026); **312 (94 %) quedaron atendidos** y el resto está en progreso, pendiente o fue cancelado por el usuario. Más de tres cuartas partes fueron de prioridad alta.
 - **Nube de respaldo propia:** puesta en marcha de **dos servidores Nextcloud nuevos** (oficinas Kennedy 401–403 con 16 TB y oficina Romería con 12 TB) que reemplazan los servidores temporales.
 - **ProMaNet** pasó de agenda y proyectos a plataforma de gestión: permisos por rol/departamento/usuario, inventarios, soportes, vacaciones, anticipos, movilización, legal, capacitaciones y tablero «Mi día», con comunicación automática por correo.
 - **Tango**: sistema de control de caja con 6 cajas/oficinas, auditoría completa, exportación a Excel/PDF y carga histórica de Romería.
@@ -149,7 +149,7 @@ En este informe se detallan las actividades y proyectos completados más relevan
 
 - Fecha de Inicio: Enero 2026 (continuo)
 - Fecha de Finalización: Diciembre 2026
-- Resultados: 269 tickets atendidos en 2026 y 41 en agosto–diciembre 2025.
+- Resultados: 271 tickets atendidos en 2026 y 41 en agosto–diciembre 2025.
 
 ![Figura No. 4 Equipos reacondicionados y mantenimiento](img/placeholder_8.png){ width=55% }
 
@@ -217,50 +217,51 @@ Sistema interno de **Buadnet** para gestionar clientes corporativos, kits de obs
 
 **Agosto – diciembre 2025:** **41 tickets** (agosto 16, septiembre 7, octubre 12, noviembre 3, diciembre 3), **todos atendidos (100 %)**; 35 de prioridad alta, 5 media y 1 baja. Por tipo (aprox.): equipos de cómputo 27 %, correo 24 %, impresoras 22 %, instalación de software 17 %, respaldos y nube 7 % y cámaras 2 %.
 
-**Enero – diciembre 2026** *(corte: 17 de diciembre; fuente: reporte de tickets)*:
+**Enero – diciembre 2026** *(corte: 22 de diciembre; fuente: reporte de tickets)*:
 
 | Mes | Enero | Feb | Mar | Abr | May | Jun | Jul | Ago | Sep | Oct | Nov | Dic* |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Tickets | 2 | 29 | 60 | 18 | 19 | 21 | 28 | 25 | 22 | 34 | 28 | 3 |
+| Tickets | 2 | 29 | 60 | 18 | 19 | 21 | 28 | 25 | 22 | 34 | 28 | 6 |
 
-**Total 2026: 289 tickets** — atendidos 269 (93 %), en progreso 9, pendientes 3, cancelados por el usuario 8.
+**Total 2026: 292 tickets** — atendidos 271 (93 %), en progreso 9, pendientes 4, cancelados por el usuario 8.
 
 | Prioridad | Tickets |
 |---|---|
-| Alta | 221 (76 %) |
-| Media | 45 (16 %) |
+| Alta | 224 (77 %) |
+| Media | 45 (15 %) |
 | Baja | 23 (8 %) |
 
 | Departamento solicitante | Tickets |
 |---|---|
 | Administración (incluye Administración Norte) | 90 |
-| Impuestos (incluye Magisterio) | 73 |
+| Impuestos (incluye Magisterio) | 74 |
 | Contabilidad | 38 |
-| Tecnología | 36 |
+| Tecnología | 37 |
 | Legal | 25 |
 | Marketing | 15 |
 | Auditoría | 8 |
 | Outsourcing | 4 |
+| Sin departamento identificado | 1 |
 
-**Tipos de solicitud** (clasificación aproximada por palabras clave sobre los 247 tickets con detalle, de enero a octubre; **[CONFIRMAR]**):
+**Tipos de solicitud** (clasificación aproximada por palabras clave sobre los 292 tickets de 2026, revisada):
 
 | Tipo | Aprox. |
 |---|---|
-| Requerimientos de desarrollo y mejoras de aplicaciones (ProMaNet, Tango) | 32 % |
-| Equipos de cómputo (hardware, mantenimiento, asignación) | 14 % |
-| Instalación y soporte de software | 12 % |
+| Requerimientos de desarrollo y mejoras de aplicaciones (ProMaNet, Tango, Detallia) | 34 % |
+| Equipos de cómputo (hardware, mantenimiento, asignación) | 16 % |
+| Instalación y soporte de software | 11 % |
 | Correo electrónico | 11 % |
 | Impresoras, escáneres y copiadoras | 10 % |
-| Respaldos, nube y servidores | 7 % |
-| Biométrico, cámaras y otros dispositivos | 4 % |
-| Red, internet y Wi‑Fi / cuentas y accesos | 4 % |
+| Respaldos, nube y servidores | 6 % |
+| Biométrico, cámaras y otros dispositivos | 3 % |
+| Red, internet y cuentas y accesos | 3 % |
 | Otros | 6 % |
 
-**Total del periodo (agosto 2025 – diciembre 2026): 330 tickets, 310 atendidos (94 %).**
+**Total del periodo (agosto 2025 – diciembre 2026): 333 tickets, 312 atendidos (94 %).**
 
-**Atendidos por:** Javier Varas Herrera (39 tickets) y Christian Paul Varas Herrera (26); 224 tickets no tienen técnico asignado en el sistema porque la asignación se empezó a registrar después **[CONFIRMAR]**.
+**Atendidos por:** Javier Varas Herrera (39 tickets) y Christian Paul Varas Herrera (28). Desde mediados de octubre el sistema registra el técnico en cada ticket atendido (de 45 tickets de octubre a diciembre: 24 Javier, 18 Christian y 3 pendientes sin asignar); los 225 restantes, casi todos anteriores a esa fecha, no tienen técnico registrado.
 
-**Tiempos:** el promedio de horas hasta el reporte técnico bajó de más de 300 h en marzo–julio (algunos tickets quedaron abiertos mucho tiempo) a 56–154 h entre junio y diciembre, con 94 h en noviembre. **[CONFIRMAR]** si se presenta esta métrica, porque incluye tickets cerrados tarde.
+**Tiempos:** el promedio de horas hasta el reporte técnico bajó de más de 300 h en marzo–julio (algunos tickets quedaron abiertos mucho tiempo) a 56–154 h entre junio y diciembre, con 94 h en noviembre. Corresponde al reporte con corte al 17 de diciembre. **[CONFIRMAR]** si se presenta esta métrica, porque incluye tickets cerrados tarde.
 
 ## II. Objetivos del informe anterior (enero–julio 2025)
 
@@ -332,7 +333,7 @@ Hemos logrado usar los recursos al alcance para suplir las necesidades de la org
 
 - Una **nube de respaldo propia** y operativa en las oficinas Kennedy y Romería.
 - **Tres aplicaciones en producción** (ProMaNet, Tango y Detallia) que reemplazan controles manuales en hojas de cálculo y dejan trazabilidad.
-- **93 % de los tickets de 2026 atendidos**, con apoyo de un sistema de seguimiento propio.
+- **93 % de los tickets de 2026 atendidos (271 de 292)**, con apoyo de un sistema de seguimiento propio.
 - Aplicaciones respaldadas en control de versiones, con despliegue automatizado en Tango.
 - Continuidad del soporte en todo el periodo: **41 de 41 tickets atendidos en agosto–diciembre 2025**.
 - **[COMPLETAR]** Otras conclusiones de infraestructura.
