@@ -33,6 +33,9 @@ public class INV_InsertarSolicitudEgreso extends HttpServlet {
         String[] prodIds        = request.getParameterValues("prod_id");
         String[] prodCants      = request.getParameterValues("prod_cant");
         String   idUsuario      = (String) session.getAttribute("cod");
+        String   comentario     = request.getParameter("comentario");
+        comentario = comentario == null ? "" : comentario.trim();
+        if (comentario.length() > 500) comentario = comentario.substring(0, 500);
 
         if (prodIds == null || prodIds.length == 0) {
             session.setAttribute("msg_error", "Debe agregar al menos un producto a la solicitud.");
@@ -65,14 +68,17 @@ public class INV_InsertarSolicitudEgreso extends HttpServlet {
             rsMaxCab.close(); stMaxCab.close();
 
             /* Insertar cabecera */
+            // El comentario es opcional: sin comentario se usa el INSERT de siempre (funciona aunque falte el script 063)
+            boolean conComentario = !comentario.isEmpty();
             PreparedStatement stCab = cn.prepareStatement(
                 "INSERT INTO INV_SUMINISTRO_EGRESO_CAB " +
-                "(ID_SUMINISTRO_EGRESO_CAB, ID_DEPARTAMENTO, ID_USUARIO, ID_USUARIO_AUTO, FECHA_SOLICITUD, ESTADO_SOLICITUD) " +
-                "VALUES (?, ?, ?, ?, SYSDATE, 'PENDIENTE')");
+                "(ID_SUMINISTRO_EGRESO_CAB, ID_DEPARTAMENTO, ID_USUARIO, ID_USUARIO_AUTO, FECHA_SOLICITUD, ESTADO_SOLICITUD" + (conComentario ? ", COMENTARIO" : "") + ") " +
+                "VALUES (?, ?, ?, ?, SYSDATE, 'PENDIENTE'" + (conComentario ? ", ?" : "") + ")");
             stCab.setInt(1, idCab);
             stCab.setInt(2, Integer.parseInt(idDepartamento.trim()));
             stCab.setInt(3, Integer.parseInt(idUsuario.trim()));
             stCab.setInt(4, Integer.parseInt(idUsuarioAuto.trim()));
+            if (conComentario) stCab.setString(5, comentario);
             stCab.executeUpdate();
             stCab.close();
 
@@ -111,7 +117,10 @@ public class INV_InsertarSolicitudEgreso extends HttpServlet {
         } catch (Exception ex) {
             ex.printStackTrace();
             try { if (cn != null) { cn.rollback(); cn.close(); } } catch (Exception e2) {}
-            session.setAttribute("msg_error", "Error al registrar la solicitud: " + ex.getMessage());
+            String em = String.valueOf(ex.getMessage());
+            session.setAttribute("msg_error", em.contains("ORA-00904")
+                    ? "No se pudo guardar el comentario: falta ejecutar el script 063 en la base de datos. La solicitud no se registró."
+                    : "Error al registrar la solicitud: " + ex.getMessage());
             response.sendRedirect(request.getContextPath() + "/Inventario/INV_Solicitar_Suministro_Detalle.jsp");
         }
     }

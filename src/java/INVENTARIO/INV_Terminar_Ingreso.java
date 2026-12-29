@@ -75,8 +75,8 @@ public class INV_Terminar_Ingreso extends HttpServlet {
                 if (count > 0) {
                     /* Sumar cantidad al stock existente */
                     PreparedStatement stUpd = cn.prepareStatement(
-                        "UPDATE INV_SUMINISTRO_EXISTENCIA SET EXISTENCIA = EXISTENCIA + ? " +
-                        "WHERE ID_PRODUCTO = ?");
+                        "UPDATE INV_SUMINISTRO_EXISTENCIA SET EXISTENCIA = NVL(EXISTENCIA,0) + ? " +
+                        "WHERE ID_SUMINISTRO_EXISTENCIA = (SELECT MIN(ID_SUMINISTRO_EXISTENCIA) FROM INV_SUMINISTRO_EXISTENCIA WHERE ID_PRODUCTO = ?)");   // una sola fila (ver INV_AjustarStock)
                     stUpd.setInt(1, cantidad);
                     stUpd.setInt(2, idProducto);
                     stUpd.executeUpdate();

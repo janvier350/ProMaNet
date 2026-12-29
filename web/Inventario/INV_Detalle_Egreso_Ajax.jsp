@@ -14,11 +14,25 @@
     if (idParam == null || idParam.isEmpty()) { out.print("<span class='text-danger'>Parámetro inválido.</span>"); return; }
     String sql =
         "SELECT p.DESCRIPCION, p.UNIDAD, d.CANTIDAD, " +
-        "       NVL((SELECT e.EXISTENCIA FROM INV_SUMINISTRO_EXISTENCIA e WHERE e.ID_PRODUCTO = p.ID_PRODUCTO AND ROWNUM=1), 0) AS STOCK " +
+        "       NVL((SELECT SUM(e.EXISTENCIA) FROM INV_SUMINISTRO_EXISTENCIA e WHERE e.ID_PRODUCTO = p.ID_PRODUCTO), 0) AS STOCK " +
         "FROM INV_SUMINISTRO_EGRESO_DET d " +
         "JOIN INV_PRODUCTO p ON d.ID_PRODUCTO = p.ID_PRODUCTO " +
         "WHERE d.ID_SUMINISTRO_EGRESO_CAB = " + idParam.replaceAll("[^0-9]", "");
     boolean hayStock = true;
+    // Comentario opcional del solicitante (script 063); si la columna aun no existe, simplemente no se muestra
+    String comentarioSol = "";
+    try {
+        DriverManager.registerDriver(new oracle.jdbc.driver.OracleDriver());
+        Connection cnCom = DriverManager.getConnection(url, user, pass);
+        PreparedStatement stCom = cnCom.prepareStatement("SELECT COMENTARIO FROM INV_SUMINISTRO_EGRESO_CAB WHERE ID_SUMINISTRO_EGRESO_CAB = " + idParam.replaceAll("[^0-9]", ""));
+        ResultSet rsCom = stCom.executeQuery();
+        if (rsCom.next() && rsCom.getString(1) != null) comentarioSol = rsCom.getString(1).trim();
+        rsCom.close(); stCom.close(); cnCom.close();
+    } catch (Exception exCom) { }
+    if (!comentarioSol.isEmpty()) {
+        out.print("<div class='alert alert-info py-2 mb-2' style='font-size:.85rem;white-space:pre-wrap;'><i class='fa fa-comment mr-1'></i><strong>Comentario del solicitante:</strong> "
+            + comentarioSol.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;") + "</div>");
+    }
 %>
 <table class="table table-sm mb-0">
     <thead><tr style="font-size:.78rem;background:#f8f9fb;"><th>Producto</th><th class="text-center">Solicitado</th><th class="text-center">En stock</th><th class="text-center">Disponibilidad</th></tr></thead>

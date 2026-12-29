@@ -169,6 +169,13 @@
                             </button>
                         </div>
                     </div>
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <label class="text-muted mb-1" style="font-size:.78rem;text-transform:uppercase;letter-spacing:.5px;" for="comentario">Comentario (opcional)</label>
+                            <textarea class="form-control form-control-sm" id="comentario" name="comentario" rows="2" maxlength="500"
+                                      placeholder="Ej. Es para la reunión del viernes; por favor entregar en recepción."></textarea>
+                        </div>
+                    </div>
                 </div>
             </div>
 

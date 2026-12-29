@@ -36,9 +36,17 @@
     if("ENTREGADO".equals(estadoSol)){response.sendRedirect("INV_Lista_Solicitudes_Suministro.jsp?estado=ENTREGADO");return;}
     String msgExito=(String)session.getAttribute("msg_exito"); String msgError=(String)session.getAttribute("msg_error");
     session.removeAttribute("msg_exito"); session.removeAttribute("msg_error");
+    String comentarioSol="";   // comentario opcional del solicitante (script 063)
+    try{
+        DriverManager.registerDriver(new oracle.jdbc.driver.OracleDriver());
+        Connection cnCom=DriverManager.getConnection(url,user,pass);
+        PreparedStatement stCom=cnCom.prepareStatement("SELECT COMENTARIO FROM INV_SUMINISTRO_EGRESO_CAB WHERE ID_SUMINISTRO_EGRESO_CAB="+idCab);
+        ResultSet rsCom=stCom.executeQuery(); if(rsCom.next()&&rsCom.getString(1)!=null)comentarioSol=rsCom.getString(1).trim();
+        rsCom.close(); stCom.close(); cnCom.close();
+    }catch(Exception exCom){}
     boolean todoOk=true; StringBuilder filas=new StringBuilder(); int totalItems=0;
     String sqlDet="SELECT p.ID_PRODUCTO,p.DESCRIPCION,p.UNIDAD,d.CANTIDAD,"+
-        "NVL((SELECT ex.EXISTENCIA FROM INV_SUMINISTRO_EXISTENCIA ex WHERE ex.ID_PRODUCTO=p.ID_PRODUCTO AND ROWNUM=1),0) AS STOCK "+
+        "NVL((SELECT SUM(ex.EXISTENCIA) FROM INV_SUMINISTRO_EXISTENCIA ex WHERE ex.ID_PRODUCTO=p.ID_PRODUCTO),0) AS STOCK "+
         "FROM INV_SUMINISTRO_EGRESO_DET d JOIN INV_PRODUCTO p ON d.ID_PRODUCTO=p.ID_PRODUCTO "+
         "WHERE d.ID_SUMINISTRO_EGRESO_CAB="+idCab+" ORDER BY p.DESCRIPCION";
     try{
@@ -125,6 +133,9 @@
                 </div>
             </div>
         </div>
+        <% if(!comentarioSol.isEmpty()){ %>
+        <div class="alert alert-info" style="white-space:pre-wrap;"><i class="fa fa-comment mr-1"></i><strong>Comentario del solicitante:</strong> <%=comentarioSol.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;")%></div>
+        <% } %>
         <div class="card">
             <div class="card-header"><strong><i class="fa fa-list mr-1"></i>Productos solicitados</strong> <span class="ml-2 badge badge-secondary"><%=totalItems%> &iacute;tems</span></div>
             <div class="card-body p-0">
