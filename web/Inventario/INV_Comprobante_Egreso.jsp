@@ -31,6 +31,7 @@
     String fechaHoy   = sdf.format(new Date());
     String fechaSol   = "—", depto = "—", solicitante = "—", autorizador = "—";
     StringBuilder filasProd = new StringBuilder();
+    String comentarioSol = "";   // comentario opcional del solicitante (script 063)
 
     try {
         DriverManager.registerDriver(new oracle.jdbc.driver.OracleDriver());
@@ -53,6 +54,14 @@
             autorizador = rsCab.getString(4)  != null ? rsCab.getString(4) : "—";
         }
         rsCab.close(); stCab.close();
+
+        try {   // si la columna COMENTARIO aun no existe (script 063), el comprobante sale igual, sin comentario
+            PreparedStatement stCom = cn.prepareStatement("SELECT COMENTARIO FROM INV_SUMINISTRO_EGRESO_CAB WHERE ID_SUMINISTRO_EGRESO_CAB = ?");
+            stCom.setInt(1, idCab);
+            ResultSet rsCom = stCom.executeQuery();
+            if (rsCom.next() && rsCom.getString(1) != null) comentarioSol = rsCom.getString(1).trim();
+            rsCom.close(); stCom.close();
+        } catch (Exception exCom) { }
 
         PreparedStatement stDet = cn.prepareStatement(
             "SELECT p.DESCRIPCION, d.CANTIDAD, u.UNIDAD " +
@@ -251,6 +260,9 @@
     <!-- Observaciones -->
     <div class="obs-box">
         <div class="obs-lbl">Observaciones</div>
+        <% if (!comentarioSol.isEmpty()) { %>
+        <div style="font-size:.82rem;white-space:pre-wrap;"><strong>Comentario del solicitante:</strong> <%=comentarioSol.replace("&","&amp;").replace("<","&lt;").replace(">","&gt;")%></div>
+        <% } %>
     </div>
 
     <!-- Firmas -->
