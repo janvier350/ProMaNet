@@ -1,6 +1,11 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"
         import="java.util.Date,java.text.SimpleDateFormat"%>
 <%@page import="java.sql.*"%>
+<%!
+    // Productos de un tipo de suministro (categoria): filas con stock, filas sin stock y contadores
+    static class Cat { StringBuilder ok = new StringBuilder(), cero = new StringBuilder(); int total, nCero, nBajo; long unidades; }
+    static String escH(String t) { return t == null ? "" : t.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;"); }
+%>
 <%
     String cargo     = (String) session.getAttribute("cargo");
     String nombre    = (String) session.getAttribute("nombre");
@@ -32,6 +37,15 @@
     int    despachosMes   = 0;
 
     StringBuilder filasProd    = new StringBuilder();
+    final String SIN_CAT = "SIN CATEGORÍA";
+    java.util.Map<String, Cat> cats = new java.util.TreeMap<>(new java.util.Comparator<String>() {   // alfabetico; "sin categoria" al final
+        public int compare(String a, String b) {
+            if (a.equals(b)) return 0;
+            if (SIN_CAT.equals(a)) return 1;
+            if (SIN_CAT.equals(b)) return -1;
+            return a.compareToIgnoreCase(b);
+        }
+    });
     StringBuilder filasAlertas = new StringBuilder();
     StringBuilder jMesLbl  = new StringBuilder();
     StringBuilder jMesDat  = new StringBuilder();
@@ -63,11 +77,13 @@
 
         // All products with current stock (SUM in case of multiple rows per product)
         PreparedStatement stProd = cn.prepareStatement(
-                "SELECT p.ID_PRODUCTO, p.DESCRIPCION, p.UNIDAD, NVL(SUM(e.EXISTENCIA),0) AS STOCK, p.ID_UNIDAD, NVL(p.ESTADO,'A') AS ESTADO " +
+                "SELECT p.ID_PRODUCTO, p.DESCRIPCION, p.UNIDAD, NVL(SUM(e.EXISTENCIA),0) AS STOCK, p.ID_UNIDAD, NVL(p.ESTADO,'A') AS ESTADO, " +
+                "       NVL(cat.DESCRIPCION, '" + SIN_CAT + "') AS CATEGORIA " +
                 "FROM INV_PRODUCTO p " +
+                "LEFT JOIN INV_CATEGORIA cat ON cat.INV_ID_CATEGORIA = p.INV_ID_CATEGORIA " +
                 "LEFT JOIN INV_SUMINISTRO_EXISTENCIA e ON p.ID_PRODUCTO = e.ID_PRODUCTO " +
                 (verOcultos ? "" : "WHERE NVL(p.ESTADO,'A') = 'A' ") +
-                "GROUP BY p.ID_PRODUCTO, p.DESCRIPCION, p.UNIDAD, p.ID_UNIDAD, NVL(p.ESTADO,'A') " +
+                "GROUP BY p.ID_PRODUCTO, p.DESCRIPCION, p.UNIDAD, p.ID_UNIDAD, NVL(p.ESTADO,'A'), NVL(cat.DESCRIPCION, '" + SIN_CAT + "') " +
                 "ORDER BY STOCK ASC, p.DESCRIPCION");
         ResultSet rsProd = stProd.executeQuery();
         while (rsProd.next()) {
@@ -79,6 +95,8 @@
             long   stock     = rsProd.getLong(4);
             String idUnidadProd = rsProd.getString(5) != null ? rsProd.getString(5) : "";
             boolean ocultoProd  = "I".equals(rsProd.getString(6));
+            String categoria    = rsProd.getString(7) != null ? rsProd.getString(7).trim() : SIN_CAT;
+            if (categoria.isEmpty()) categoria = SIN_CAT;
             totalUnidades += stock;
 
             String nivel, badgeCls, rowCls;
@@ -95,7 +113,8 @@
             String descAttr   = desc.replace("&","&amp;").replace("\"","&quot;").replace("'","&#39;");
             String unidadAttr = unidadVal.replace("&","&amp;").replace("\"","&quot;").replace("'","&#39;");
 
-            filasProd.append("<tr class='"  ).append(rowCls)
+            StringBuilder fila = new StringBuilder();
+            fila.append("<tr class='"  ).append(rowCls)
                       .append("' data-desc='").append(desc.toLowerCase().replace("'",""))
                       .append("'>")
                       .append("<td class='text-center text-muted small'>").append(idP).append("</td>")
@@ -124,6 +143,14 @@
                           ? "<button type='button' class='btn btn-xs btn-success ml-1' style='font-size:.73rem;padding:2px 8px;' onclick=\"cambiarEstadoProd(" + idP + ",'reactivar')\"><i class='fa fa-undo'></i> Reactivar</button>"
                           : "<button type='button' class='btn btn-xs btn-outline-secondary ml-1' style='font-size:.73rem;padding:2px 8px;' onclick=\"cambiarEstadoProd(" + idP + ",'ocultar')\"><i class='fa fa-eye-slash'></i> Ocultar</button>")
                       .append("</td></tr>\n");
+
+            // Se reparte en su tipo de suministro: con stock arriba, los que estan en 0 en la lista desplegable de abajo
+            Cat ct = cats.get(categoria);
+            if (ct == null) { ct = new Cat(); cats.put(categoria, ct); }
+            ct.total++; ct.unidades += stock;
+            if (stock == 0) { ct.nCero++; ct.cero.append(fila); }
+            else { if (stock <= UMBRAL_BAJO) ct.nBajo++; ct.ok.append(fila); }
+            filasProd.append(fila);
 
             if (stock <= UMBRAL_BAJO) {
                 String urg    = stock == 0 ? "URGENTE" : (stock <= 3 ? "Alta" : "Media");
@@ -255,6 +282,13 @@
         .card-header{background:#fff;border-bottom:1px solid #eee;padding:13px 18px;font-weight:600;font-size:.92rem;}
         .table th{background:#f8f9fb;font-size:.74rem;text-transform:uppercase;color:#666;letter-spacing:.5px;}
         .table td{vertical-align:middle;font-size:.86rem;}
+        .cat-panel{border-bottom:1px solid #eee;}
+        .cat-head{display:flex;align-items:center;flex-wrap:wrap;padding:12px 18px;color:#2c3e50;text-decoration:none !important;cursor:pointer;background:#fff;}
+        .cat-head:hover{background:#f4f7fc;}
+        .cero-head{display:flex;align-items:center;padding:9px 18px 9px 34px;text-decoration:none !important;cursor:pointer;background:#fff5f5;border-top:1px solid #f3d6d9;}
+        .cero-head:hover{background:#ffecec;}
+        .chev{font-size:.75rem;color:#8898aa;transition:transform .15s;}
+        a[aria-expanded="true"] > .chev{transform:rotate(90deg);}
         .bg-danger-light {background:rgba(220,53,69,.07);}
         .bg-warning-light{background:rgba(255,193,7,.07);}
         .footer{margin-left:220px;padding:12px 24px;font-size:.78rem;color:#aaa;border-top:1px solid #eee;}
@@ -426,23 +460,57 @@
                 </div>
             </div>
             <div class="card-body p-0">
-                <div class="table-responsive">
-                    <table class="table table-hover mb-0" id="tablaProd">
-                        <thead>
-                            <tr>
-                                <th class="text-center" style="width:55px;">ID</th>
-                                <th>Producto</th>
-                                <th class="text-center">Unidad</th>
-                                <th class="text-center">Existencia</th>
-                                <th class="text-center" style="width:120px;">Estado</th>
-                                <th class="text-center" style="width:160px;">Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-<%=filasProd.length() > 0 ? filasProd.toString() : "<tr><td colspan='6' class='text-center text-muted py-4'><i class='fa fa-inbox fa-2x d-block mb-2'></i>No hay productos registrados.</td></tr>"%>
-                        </tbody>
-                    </table>
+                <div class="px-3 py-2 border-bottom d-flex flex-wrap align-items-center" style="gap:8px;background:#fafbfd;">
+                    <small class="text-muted mr-1">Agrupado por tipo de suministro:</small>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnExpandir"><i class="fa fa-plus-square-o mr-1"></i>Expandir todo</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="btnContraer"><i class="fa fa-minus-square-o mr-1"></i>Contraer todo</button>
+                    <button type="button" class="btn btn-sm btn-outline-danger" id="btnAlertas"><i class="fa fa-exclamation-triangle mr-1"></i>Solo con alertas</button>
                 </div>
+                <% if (cats.isEmpty()) { %>
+                <div class="text-center text-muted py-4"><i class="fa fa-inbox fa-2x d-block mb-2"></i>No hay productos registrados.</div>
+                <% } %>
+                <% int ci = 0; for (java.util.Map.Entry<String, Cat> en : cats.entrySet()) { Cat ct = en.getValue(); ci++; String cid = "cat" + ci; %>
+                <div class="cat-panel" data-alerta="<%= (ct.nCero + ct.nBajo) > 0 ? "1" : "0" %>">
+                    <a class="cat-head collapsed" data-toggle="collapse" href="#<%=cid%>" role="button" aria-expanded="false">
+                        <i class="fa fa-chevron-right chev"></i>
+                        <strong class="ml-1"><%=escH(en.getKey())%></strong>
+                        <span class="badge badge-secondary ml-2"><%=ct.total%> producto<%= ct.total == 1 ? "" : "s" %></span>
+                        <span class="badge badge-light border ml-1"><%=ct.unidades%> ud.</span>
+                        <% if (ct.nCero > 0) { %><span class="badge badge-danger ml-1"><%=ct.nCero%> sin stock</span><% } %>
+                        <% if (ct.nBajo > 0) { %><span class="badge badge-warning ml-1"><%=ct.nBajo%> bajo</span><% } %>
+                    </a>
+                    <div id="<%=cid%>" class="collapse cat-body">
+                        <% if (ct.ok.length() > 0) { %>
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0 tabla-cat">
+                                <thead><tr>
+                                    <th class="text-center" style="width:55px;">ID</th><th>Producto</th><th class="text-center">Unidad</th>
+                                    <th class="text-center">Existencia</th><th class="text-center" style="width:120px;">Estado</th><th class="text-center" style="width:160px;">Acciones</th>
+                                </tr></thead>
+                                <tbody><%=ct.ok.toString()%></tbody>
+                            </table>
+                        </div>
+                        <% } %>
+                        <% if (ct.nCero > 0) { %>
+                        <a class="cero-head collapsed" data-toggle="collapse" href="#<%=cid%>z" role="button" aria-expanded="false">
+                            <i class="fa fa-chevron-right chev"></i> <span class="text-danger font-weight-bold ml-1">Sin stock (<%=ct.nCero%>)</span>
+                            <small class="text-muted ml-2">clic para ver la lista</small>
+                        </a>
+                        <div id="<%=cid%>z" class="collapse cero-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover mb-0 tabla-cat">
+                                    <thead><tr>
+                                        <th class="text-center" style="width:55px;">ID</th><th>Producto</th><th class="text-center">Unidad</th>
+                                        <th class="text-center">Existencia</th><th class="text-center" style="width:120px;">Estado</th><th class="text-center" style="width:160px;">Acciones</th>
+                                    </tr></thead>
+                                    <tbody><%=ct.cero.toString()%></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <% } %>
+                    </div>
+                </div>
+                <% } %>
             </div>
             <div class="card-footer text-muted" style="font-size:.78rem;">
                 <i class="fa fa-info-circle mr-1"></i>
@@ -702,11 +770,35 @@
 
 document.getElementById('buscarProd').addEventListener('input', function(){
     var q = this.value.toLowerCase().trim();
-    document.querySelectorAll('#tablaProd tbody tr').forEach(function(tr){
-        var d = tr.getAttribute('data-desc') || '';
-        tr.style.display = (!q || d.indexOf(q) !== -1) ? '' : 'none';
+    document.querySelectorAll('.cat-panel').forEach(function(p){
+        var visibles = 0, visCero = 0;
+        p.querySelectorAll('.tabla-cat tbody tr').forEach(function(tr){
+            var d = tr.getAttribute('data-desc') || '';
+            var ok = !q || d.indexOf(q) !== -1;
+            tr.style.display = ok ? '' : 'none';
+            if (ok) { visibles++; if (tr.closest('.cero-body')) visCero++; }
+        });
+        p.style.display = (!q || visibles > 0) ? '' : 'none';
+        // al buscar se despliegan los tipos con resultados; al borrar la busqueda vuelven a quedar cerrados
+        $(p.querySelector('.cat-body')).collapse(q && visibles > 0 ? 'show' : 'hide');
+        var z = p.querySelector('.cero-body'); if (z) $(z).collapse(q && visCero > 0 ? 'show' : 'hide');
     });
 });
+document.getElementById('btnExpandir').addEventListener('click', function(){ $('.cat-body, .cero-body').collapse('show'); });
+document.getElementById('btnContraer').addEventListener('click', function(){ $('.cat-body, .cero-body').collapse('hide'); });
+(function(){
+    var activo = false, b = document.getElementById('btnAlertas');
+    b.addEventListener('click', function(){
+        activo = !activo;
+        b.classList.toggle('btn-outline-danger', !activo); b.classList.toggle('btn-danger', activo);
+        b.innerHTML = activo ? '<i class="fa fa-exclamation-triangle mr-1"></i>Mostrando solo alertas (clic para ver todo)' : '<i class="fa fa-exclamation-triangle mr-1"></i>Solo con alertas';
+        document.querySelectorAll('.cat-panel').forEach(function(p){
+            var alerta = p.getAttribute('data-alerta') === '1';
+            p.style.display = (activo && !alerta) ? 'none' : '';
+            if (activo && alerta) { $(p.querySelector('.cat-body')).collapse('show'); var z = p.querySelector('.cero-body'); if (z) $(z).collapse('show'); }
+        });
+    });
+})();
 
 document.querySelectorAll('.btn-editar-prod').forEach(function(btn){
     btn.addEventListener('click', function(){
