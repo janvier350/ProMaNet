@@ -1454,6 +1454,12 @@ String compania = (String) session.getAttribute("compania");
                                     data-idequipo="<%=escAttr(rs.getString(1))%>">
                                 <i class="fa fa-file-pdf">Imprimir Acta</i>
                             </button>
+                            <% if (COMUN.PermisoHelper.tiene(session, "INVENTARIO_REPUESTOS_VER") || COMUN.PermisoHelper.tiene(session, "INVENTARIO_REPUESTOS_GESTIONAR")) { %>
+                            <button type="button" class="btn btn-xs btn-outline-warning py-1" data-rp-abrir
+                                    data-equipo="<%=escAttr(rs.getString(1))%>" data-titulo="<%=escAttr(rs.getString(5))%> <%=escAttr(rs.getString(6))%>">
+                                <i class="fas fa-screwdriver-wrench">Repuestos</i>
+                            </button>
+                            <% } %>
                         </div>
                     </td>
 
@@ -1798,5 +1804,6 @@ $(document).on('click', '.btn-imprimir-acta', function () {
   <!-- Control Center for Soft Dashboard: parallax effects, scripts for the example pages etc -->
   <script src="../assets/js/argon-dashboard.min.js?v=2.0.4"></script>
         <script src="../assets/js/custom-sidenav-toggle.js"></script>
+<%@ include file="/_repuestos_modal.jspf" %>
 </body>
 </html>

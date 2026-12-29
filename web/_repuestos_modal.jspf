@@ -1,0 +1,122 @@
+<%--
+    Ventanas del registro de repuestos de equipos (historial + formulario) y su script (web/assets/js/repuestos.js).
+    Se incluye al final del <body>:  <%@ include file="/_repuestos_modal.jspf" %>
+    Solo se escribe si el usuario tiene INVENTARIO_REPUESTOS_VER o _GESTIONAR. Variables con prefijo _rp por ser include estatico.
+    Para refrescar la pagina tras guardar, definir antes de incluir:  request.setAttribute("rp_recargar", "1");
+--%>
+<%
+    boolean _rpGes = COMUN.PermisoHelper.tiene(session, "INVENTARIO_REPUESTOS_GESTIONAR");
+    boolean _rpVer = _rpGes || COMUN.PermisoHelper.tiene(session, "INVENTARIO_REPUESTOS_VER");
+    if (_rpVer) {
+        String _rpCtx = request.getContextPath();
+%>
+<div class="modal fade" id="modalRepuestos" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-screwdriver-wrench me-2"></i>Repuestos y reparaciones &middot; <span id="rpTitulo"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <% if (_rpGes) { %>
+                <div class="mb-3"><button type="button" class="btn bg-gradient-primary btn-sm mb-0" id="rpBtnNuevo"><i class="fas fa-plus me-1"></i>Registrar repuesto</button></div>
+                <% } %>
+                <div id="rpLista"></div>
+            </div>
+        </div>
+    </div>
+</div>
+<% if (_rpGes) { %>
+<div class="modal fade" id="modalRepuestoNuevo" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form id="rpForm" autocomplete="off" novalidate>
+                <input type="hidden" name="idEquipo" id="rpEquipo">
+                <input type="hidden" name="idSoporte" id="rpSoporte">
+                <div class="modal-header bg-gradient-primary text-white">
+                    <h5 class="modal-title text-white"><i class="fas fa-screwdriver-wrench me-2"></i>Registrar repuesto &middot; <span id="rpTituloNuevo"></span></h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-sm text-secondary mb-3" id="rpTicketInfo" style="display:none"><i class="fas fa-ticket me-1"></i>Se asociará al ticket <b id="rpTicketNum"></b> y quedará una nota en su historial de atención.</p>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="text-xs font-weight-bold text-uppercase" for="rpTipo">Tipo</label>
+                            <select name="tipo" id="rpTipo" class="form-control" required>
+                                <option value="">-- Elige --</option>
+                                <option value="MEMORIA">Memoria RAM</option>
+                                <option value="DISCO">Disco (sólido / duro)</option>
+                                <option value="BATERIA">Batería</option>
+                                <option value="PANTALLA">Pantalla</option>
+                                <option value="TECLADO">Teclado</option>
+                                <option value="BISAGRA">Bisagra</option>
+                                <option value="MAINBOARD">Mainboard</option>
+                                <option value="CARGADOR">Cargador</option>
+                                <option value="SERVICIO">Servicio / mano de obra</option>
+                                <option value="OTRO">Otro</option>
+                            </select>
+                        </div>
+                        <div class="col-md-5 mb-3">
+                            <label class="text-xs font-weight-bold text-uppercase" for="rpDescripcion">Descripción</label>
+                            <input type="text" name="descripcion" id="rpDescripcion" class="form-control" maxlength="300" required placeholder="Ej. Disco sólido Kingston 480 GB">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="text-xs font-weight-bold text-uppercase" for="rpFecha">Fecha del cambio</label>
+                            <input type="date" name="fecha" id="rpFecha" class="form-control" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-2 mb-3">
+                            <label class="text-xs font-weight-bold text-uppercase" for="rpCantidad">Cantidad</label>
+                            <input type="number" name="cantidad" id="rpCantidad" class="form-control" min="1" max="99" value="1" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="text-xs font-weight-bold text-uppercase" for="rpCosto">Costo unitario ($)</label>
+                            <input type="number" name="costo" id="rpCosto" class="form-control" min="0" max="99999.99" step="0.01" placeholder="Opcional">
+                            <small class="text-xxs text-secondary" id="rpTotal"></small>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="text-xs font-weight-bold text-uppercase" for="rpProveedor">Proveedor</label>
+                            <input type="text" name="proveedor" id="rpProveedor" class="form-control" maxlength="150">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="text-xs font-weight-bold text-uppercase" for="rpFactura">N.º de factura</label>
+                            <input type="text" name="factura" id="rpFactura" class="form-control" maxlength="60">
+                        </div>
+                    </div>
+                    <p class="text-xxs text-secondary mt-n2 mb-3">Si aún no tienes el costo, déjalo vacío: quedará marcado «falta costo» y lo completas después desde el historial.</p>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="text-xs font-weight-bold text-uppercase" for="rpGarantia">Garantía hasta</label>
+                            <input type="date" name="garantia" id="rpGarantia" class="form-control">
+                        </div>
+                        <div class="col-md-8 mb-3">
+                            <label class="text-xs font-weight-bold text-uppercase" for="rpObs">Mejoras realizadas / observaciones</label>
+                            <textarea name="observaciones" id="rpObs" class="form-control" rows="2" maxlength="500" placeholder="Ej. Se migró el sistema al disco sólido; el equipo arranca 3 veces más rápido."></textarea>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-2">
+                            <label class="text-xs font-weight-bold text-uppercase" for="rpFotosRep"><i class="fas fa-camera me-1"></i>Fotos del repuesto / trabajo</label>
+                            <input type="file" id="rpFotosRep" class="form-control" accept="image/*" multiple>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <label class="text-xs font-weight-bold text-uppercase" for="rpFotosFac"><i class="fas fa-receipt me-1"></i>Foto de la factura</label>
+                            <input type="file" id="rpFotosFac" class="form-control" accept="image/*" multiple>
+                        </div>
+                    </div>
+                    <small class="text-xxs text-secondary">Hasta 8 fotos en total; se reducen automáticamente antes de subirlas.</small>
+                    <div class="alert alert-danger text-white py-2 mt-3 mb-0 text-sm" id="rpError" style="display:none"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn bg-gradient-primary btn-sm" id="rpGuardar"><i class="fas fa-save me-1"></i>Guardar repuesto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+<% } %>
+<script src="<%=_rpCtx%>/assets/js/repuestos.js"></script>
+<script>Repuestos.init({ctx: '<%=_rpCtx%>', gestionar: <%=_rpGes%><% if (request.getAttribute("rp_recargar") != null) { %>, alGuardar: function () { location.reload(); }<% } %>});</script>
+<% } %>

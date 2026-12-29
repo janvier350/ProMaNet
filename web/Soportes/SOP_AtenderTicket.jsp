@@ -86,6 +86,26 @@
         }
     } catch (Exception e) { e.printStackTrace(); }
 
+    // Repuestos y reparaciones del equipo (script 061). Si la tabla aun no existe, la tarjeta no se muestra.
+    int idEquipoTk = 0; boolean repuestosOk = false; double[] repTicket = new double[]{0, 0, 0}, repEquipo = new double[]{0, 0, 0};
+    boolean repVer = COMUN.PermisoHelper.tiene(session, "INVENTARIO_REPUESTOS_VER") || COMUN.PermisoHelper.tiene(session, "INVENTARIO_REPUESTOS_GESTIONAR");
+    boolean repGestionar = COMUN.PermisoHelper.tiene(session, "INVENTARIO_REPUESTOS_GESTIONAR");
+    if (repVer) {
+        try (Connection cn = Servlets.Conexion.getConnection()) {
+            if (cn != null) {
+                try (PreparedStatement st = cn.prepareStatement("SELECT NVL(IDEQUIPO,0) FROM SOP_SOPORTE_CAB WHERE IDSOPORTE = ?")) {
+                    st.setInt(1, Integer.parseInt(idSolicitud.trim()));
+                    try (ResultSet rs = st.executeQuery()) { if (rs.next()) idEquipoTk = rs.getInt(1); }
+                }
+                if (idEquipoTk > 0) {
+                    repTicket = INVENTARIO.INV_RepuestoHelper.resumenTicket(cn, Integer.parseInt(idSolicitud.trim()));
+                    repEquipo = INVENTARIO.INV_RepuestoHelper.resumenEquipo(cn, idEquipoTk);
+                    repuestosOk = true;
+                }
+            }
+        } catch (Exception e) { /* sin script 061 todavia */ }
+    }
+
     // Timeline de incidencias (fase 4). Si la tabla SOP_SOPORTE_INCIDENCIA
     // no existe todavia en la base, el catch deja la lista vacia y el
     // bloque de UI simplemente no muestra el timeline. Asi la pantalla
@@ -327,6 +347,35 @@
                     </div>
                 </div>
 
+                <% if (repuestosOk) {
+                    String repTitulo = (marca + " " + modelo).trim(); %>
+                <!-- Repuestos y reparaciones del equipo (script 061) -->
+                <div class="card mb-4">
+                    <div class="card-header pb-0 d-flex justify-content-between align-items-center">
+                        <h6><i class="fas fa-screwdriver-wrench me-2 text-primary"></i>Repuestos y reparaciones</h6>
+                        <div>
+                            <button type="button" class="btn btn-outline-secondary btn-sm mb-0" data-rp-abrir data-equipo="<%=idEquipoTk%>" data-titulo="<%=repTitulo%>" data-soporte="<%=esc(idSolicitud)%>">
+                                <i class="fas fa-clock-rotate-left me-1"></i>Historial del equipo
+                            </button>
+                            <% if (repGestionar) { %>
+                            <button type="button" class="btn bg-gradient-primary btn-sm mb-0" data-rp-nuevo data-equipo="<%=idEquipoTk%>" data-titulo="<%=repTitulo%>" data-soporte="<%=esc(idSolicitud)%>">
+                                <i class="fas fa-plus me-1"></i>Registrar repuesto
+                            </button>
+                            <% } %>
+                        </div>
+                    </div>
+                    <div class="card-body p-3">
+                        <% if ((int) repTicket[0] == 0) { %>
+                        <p class="text-sm text-secondary mb-1">Este ticket no tiene repuestos registrados.<% if (repGestionar) { %> Si cambiaste un componente o reparaste algo con costo, usa <b>Registrar repuesto</b> (con foto y valor).<% } %></p>
+                        <% } else { %>
+                        <p class="text-sm mb-1"><b><%=(int) repTicket[0]%></b> repuesto(s) en este ticket &middot; <b>$<%=String.format(java.util.Locale.US, "%,.2f", repTicket[1])%></b>
+                            <% if ((int) repTicket[2] > 0) { %><span class="badge badge-sm bg-gradient-warning ms-1"><%=(int) repTicket[2]%> sin costo</span><% } %></p>
+                        <% } %>
+                        <p class="text-xs text-secondary mb-0">Total gastado en repuestos de este equipo: <b>$<%=String.format(java.util.Locale.US, "%,.2f", repEquipo[1])%></b> (<%=(int) repEquipo[0]%> registro(s))</p>
+                    </div>
+                </div>
+                <% } %>
+
                 <% if (!reporte.isEmpty()) { %>
                 <div class="card mb-4">
                     <div class="card-header pb-0 d-flex justify-content-between align-items-center">
@@ -497,5 +546,6 @@
 </div>
 <% } %>
 
+<% request.setAttribute("rp_recargar", "1"); %><%@ include file="/_repuestos_modal.jspf" %>
 </body>
 </html>
