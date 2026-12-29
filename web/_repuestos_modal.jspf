@@ -9,6 +9,14 @@
     boolean _rpVer = _rpGes || COMUN.PermisoHelper.tiene(session, "INVENTARIO_REPUESTOS_VER");
     if (_rpVer) {
         String _rpCtx = request.getContextPath();
+        java.util.List<String> _rpDeptos = new java.util.ArrayList<>();
+        if (_rpGes) {
+            try (java.sql.Connection _rpCn = Servlets.Conexion.getConnection()) {
+                if (_rpCn != null) try (java.sql.PreparedStatement _rpSt = _rpCn.prepareStatement("SELECT DEPARTAMENTO FROM ADM_DEPARTAMENTO ORDER BY DEPARTAMENTO"); java.sql.ResultSet _rpRs = _rpSt.executeQuery()) {
+                    while (_rpRs.next()) _rpDeptos.add(_rpRs.getString(1));
+                }
+            } catch (Exception _rpE) { }
+        }
 %>
 <div class="modal fade" id="modalRepuestos" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-xl">
@@ -85,6 +93,21 @@
                         </div>
                     </div>
                     <p class="text-xxs text-secondary mt-n2 mb-3">Si aún no tienes el costo, déjalo vacío: quedará marcado «falta costo» y lo completas después desde el historial.</p>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="text-xs font-weight-bold text-uppercase" for="rpDepto">Gasto cargado al departamento</label>
+                            <select name="departamento" id="rpDepto" class="form-control">
+                                <option value="">Automático (según quien tenía el equipo en esa fecha)</option>
+                                <% for (String _rpD : _rpDeptos) { %><option value="<%=_rpD.replace("\"", "&quot;")%>"><%=_rpD.replace("<", "&lt;")%></option><% } %>
+                            </select>
+                            <small class="text-xxs text-secondary">Se fija ahora: si el equipo o el usuario cambian de departamento después, este gasto no se mueve.</small>
+                        </div>
+                        <div class="col-md-6 mb-3" id="rpFichaWrap" style="display:none">
+                            <label class="text-xs font-weight-bold text-uppercase" for="rpFicha" id="rpFichaLabel">Ficha del equipo</label>
+                            <input type="text" name="fichaNueva" id="rpFicha" class="form-control" maxlength="50">
+                            <small class="text-xxs text-secondary">Actualiza el dato de la ficha del equipo en Inventario.</small>
+                        </div>
+                    </div>
                     <div class="row">
                         <div class="col-md-4 mb-3">
                             <label class="text-xs font-weight-bold text-uppercase" for="rpGarantia">Garantía hasta</label>

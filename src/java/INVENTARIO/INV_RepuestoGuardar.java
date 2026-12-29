@@ -94,6 +94,8 @@ public class INV_RepuestoGuardar extends HttpServlet {
             if (garantia.isBefore(fecha)) { responder(response, 200, error("La garantía no puede terminar antes del cambio")); return; }
         }
         String proveedor = txt(request, "proveedor", 150), factura = txt(request, "factura", 60), obs = txt(request, "observaciones", 500);
+        String deptoManual = txt(request, "departamento", 60);          // opcional: cargar el gasto a otro departamento
+        String fichaNueva = txt(request, "fichaNueva", 50);             // opcional: nueva RAM / disco para la ficha del equipo (solo MEMORIA o DISCO)
 
         // ---- fotos (se leen antes de abrir la transaccion) ----
         List<Object[]> fotos = new ArrayList<>();   // {byte[], mime, nombre, etiqueta}
@@ -132,6 +134,26 @@ public class INV_RepuestoGuardar extends HttpServlet {
                     }
                 }
             }
+            // A quien se carga el gasto (se fija ahora; ver INV_RepuestoHelper.centroCosto)
+            String[] cc = INV_RepuestoHelper.centroCosto(cn, idEquipo, fecha);
+            if (deptoManual != null) {
+                try (PreparedStatement st = cn.prepareStatement("SELECT DEPARTAMENTO FROM ADM_DEPARTAMENTO WHERE UPPER(DEPARTAMENTO) = UPPER(?)")) {
+                    st.setString(1, deptoManual);
+                    try (ResultSet rs = st.executeQuery()) { if (!rs.next()) { responder(response, 200, error("El departamento elegido no existe")); return; } cc[1] = rs.getString(1); }
+                }
+            }
+            // Ficha del equipo: se anota el valor anterior en las observaciones del repuesto
+            String colFicha = "MEMORIA".equals(tipo) ? "RAM" : ("DISCO".equals(tipo) ? "HDD" : null);
+            if (fichaNueva != null && colFicha != null) {
+                String antes = null;
+                try (PreparedStatement st = cn.prepareStatement("SELECT " + colFicha + " FROM INV_EQUIPOS WHERE IDINVEQUIPO = ?")) {
+                    st.setInt(1, idEquipo);
+                    try (ResultSet rs = st.executeQuery()) { if (rs.next()) antes = rs.getString(1); }
+                }
+                String nota = "Ficha del equipo: " + colFicha + " " + (antes == null || antes.trim().isEmpty() ? "(vacío)" : antes.trim()) + " → " + fichaNueva + ".";
+                obs = (obs == null ? nota : nota + " " + obs);
+                if (obs.length() > 500) obs = obs.substring(0, 500);
+            } else { fichaNueva = null; }
             cn.setAutoCommit(false);
             int idRep = 0;
             try {
@@ -140,7 +162,7 @@ public class INV_RepuestoGuardar extends HttpServlet {
                     try (PreparedStatement st = cn.prepareStatement("SELECT NVL(MAX(ID_REPUESTO),0)+1 FROM INV_REPUESTO"); ResultSet rs = st.executeQuery()) { rs.next(); nuevo = rs.getInt(1); }
                     try (PreparedStatement st = cn.prepareStatement(
                             "INSERT INTO INV_REPUESTO (ID_REPUESTO, IDINVEQUIPO, IDSOPORTE, FECHA, TIPO, DESCRIPCION, CANTIDAD, COSTO_UNITARIO, " +
-                            "PROVEEDOR, NRO_FACTURA, GARANTIA_HASTA, OBSERVACIONES, ID_USUARIO_REGISTRA) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
+                            "PROVEEDOR, NRO_FACTURA, GARANTIA_HASTA, OBSERVACIONES, ID_USUARIO_REGISTRA, ID_USUARIO_ASIGNADO, DEPARTAMENTO, EMPRESA) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
                         st.setInt(1, nuevo); st.setInt(2, idEquipo);
                         if (idSoporte == null) st.setNull(3, java.sql.Types.NUMERIC); else st.setInt(3, idSoporte);
                         st.setDate(4, Date.valueOf(fecha)); st.setString(5, tipo); st.setString(6, descripcion); st.setInt(7, cantidad);
@@ -149,6 +171,8 @@ public class INV_RepuestoGuardar extends HttpServlet {
                         if (garantia == null) st.setNull(11, java.sql.Types.DATE); else st.setDate(11, Date.valueOf(garantia));
                         st.setString(12, obs);
                         if (idUsr < 0) st.setNull(13, java.sql.Types.NUMERIC); else st.setInt(13, idUsr);
+                        if (cc[0].isEmpty()) st.setNull(14, java.sql.Types.NUMERIC); else st.setInt(14, Integer.parseInt(cc[0]));
+                        st.setString(15, cc[1]); st.setString(16, cc[2].isEmpty() ? null : cc[2]);
                         st.executeUpdate();
                         idRep = nuevo;
                     } catch (SQLException e) {
@@ -167,6 +191,11 @@ public class INV_RepuestoGuardar extends HttpServlet {
                     try (PreparedStatement st = cn.prepareStatement("SELECT FOTO FROM INV_REPUESTO_FOTO WHERE ID_FOTO = ? FOR UPDATE")) {
                         st.setInt(1, idFoto);
                         try (ResultSet rs = st.executeQuery()) { if (!rs.next()) throw new Exception("No se pudo guardar una foto"); Blob b = rs.getBlob(1); b.setBytes(1, datos); }
+                    }
+                }
+                if (fichaNueva != null) {
+                    try (PreparedStatement st = cn.prepareStatement("UPDATE INV_EQUIPOS SET " + colFicha + " = ? WHERE IDINVEQUIPO = ?")) {
+                        st.setString(1, fichaNueva); st.setInt(2, idEquipo); st.executeUpdate();
                     }
                 }
                 cn.commit();
@@ -195,7 +224,7 @@ public class INV_RepuestoGuardar extends HttpServlet {
         } catch (Exception e) {
             e.printStackTrace();
             String m = String.valueOf(e.getMessage());
-            responder(response, 200, error(m.contains("ORA-00942") ? "Falta ejecutar el script 061 en la base de datos." : "No se pudo guardar el repuesto."));
+            responder(response, 200, error((m.contains("ORA-00942") || m.contains("ORA-00904")) ? "Faltan scripts por ejecutar en la base de datos (061 y 062)." : "No se pudo guardar el repuesto."));
         }
     }
 

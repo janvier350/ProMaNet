@@ -785,6 +785,14 @@
                     } } catch (Exception ex) { }
                 }
             }
+            // Garantias de repuestos de equipos que vencen en los proximos 30 dias (script 061)
+            if (INVENTARIO.INV_RepuestoHelper.puedeVer(session)) {
+                try (PreparedStatement st = cn.prepareStatement("SELECT COUNT(*) FROM INV_REPUESTO WHERE ESTADO = 'A' AND GARANTIA_HASTA >= TRUNC(SYSDATE) AND GARANTIA_HASTA <= TRUNC(SYSDATE) + 30");
+                     ResultSet rs = st.executeQuery()) { if (rs.next() && rs.getInt(1) > 0) {
+                    int n = rs.getInt(1);
+                    items.add(new String[]{"fas fa-shield-halved", "info", n + (n == 1 ? " garantía de un repuesto vence en los próximos 30 días" : " garantías de repuestos vencen en los próximos 30 días"), ctx + "/Inventario/INV_RepuestosReporte.jsp", "Ver"});
+                } } catch (Exception ex) { }
+            }
             // Tecnología: tickets sin tomar y mantenimientos
             if (COMUN.PermisoHelper.tiene(session, "SOPORTES_ATENDER")) {
                 try (PreparedStatement st = cn.prepareStatement("SELECT COUNT(*) FROM SOP_SOPORTE_CAB WHERE ESTADO = 'PENDIENTE'");

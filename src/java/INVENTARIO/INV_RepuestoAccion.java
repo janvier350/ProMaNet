@@ -14,6 +14,7 @@ import java.sql.PreparedStatement;
 /**
  * Acciones sobre un repuesto ya registrado. Responde JSON. Permiso: INVENTARIO_REPUESTOS_GESTIONAR.
  *   accion=COSTO     id, costo   -> completa o corrige el costo unitario
+ *   accion=VALOR_EQUIPO  id (= equipo), valor -> precio de compra del equipo (vacio lo borra)
  *   accion=ELIMINAR  id          -> lo anula (ESTADO 'X'); no se borra, queda para auditoria
  */
 @WebServlet(name = "INV_RepuestoAccion", urlPatterns = {"/INV_RepuestoAccion"})
@@ -49,6 +50,20 @@ public class INV_RepuestoAccion extends HttpServlet {
                     st.setBigDecimal(1, costo); st.setInt(2, id); filas = st.executeUpdate();
                 }
                 if (filas > 0) { try { COMUN.LogActividad.registrar(request, "INVENTARIO", "REPUESTO", "Costo del repuesto #" + id + " = $" + costo.toPlainString() + " (unitario)"); } catch (Throwable ignore) { } }
+            } else if ("VALOR_EQUIPO".equals(accion)) {
+                // id = IDINVEQUIPO: precio de compra del equipo, para la alerta "reparar o reponer"
+                BigDecimal valor;
+                try {
+                    String vs = request.getParameter("valor").trim();
+                    valor = vs.isEmpty() ? null : new BigDecimal(vs.replace(',', '.'));
+                    if (valor != null && (valor.signum() < 0 || valor.compareTo(new BigDecimal("99999.99")) > 0)) throw new Exception();
+                    if (valor != null) valor = valor.setScale(2, java.math.RoundingMode.HALF_UP);
+                } catch (Exception e) { responder(response, 200, false, "El valor no es válido (0 a 99999.99)"); return; }
+                try (PreparedStatement st = cn.prepareStatement("UPDATE INV_EQUIPOS SET VALOR_COMPRA = ? WHERE IDINVEQUIPO = ?")) {
+                    if (valor == null) st.setNull(1, java.sql.Types.NUMERIC); else st.setBigDecimal(1, valor);
+                    st.setInt(2, id); filas = st.executeUpdate();
+                }
+                if (filas > 0) { try { COMUN.LogActividad.registrar(request, "INVENTARIO", "REPUESTO", "Valor de compra del equipo #" + id + " = " + (valor == null ? "(vacío)" : "$" + valor.toPlainString())); } catch (Throwable ignore) { } }
             } else if ("ELIMINAR".equals(accion)) {
                 try (PreparedStatement st = cn.prepareStatement("UPDATE INV_REPUESTO SET ESTADO = 'X' WHERE ID_REPUESTO = ? AND ESTADO = 'A'")) {
                     st.setInt(1, id); filas = st.executeUpdate();

@@ -29,13 +29,19 @@
     List<Object[]> filas = new ArrayList<>();   // {id, fecha, tipo, desc, cant, costo(Double|null), prov, fact, garantia(LocalDate|null), obs, idSoporte, registra}
     Map<Integer, List<Object[]>> fotos = new HashMap<>();   // idRepuesto -> {idFoto, etiqueta}
     double total = 0; int sinCosto = 0;
+    Double valorCompra = null;
     String error = null;
     try (Connection cn = Servlets.Conexion.getConnection()) {
         if (cn == null) throw new Exception("sin conexion");
+        try (PreparedStatement st = cn.prepareStatement("SELECT VALOR_COMPRA FROM INV_EQUIPOS WHERE IDINVEQUIPO = ?")) {
+            st.setInt(1, idEquipo);
+            try (ResultSet rs = st.executeQuery()) { if (rs.next() && rs.getObject(1) != null) valorCompra = rs.getDouble(1); }
+        }
         try (PreparedStatement st = cn.prepareStatement(
                 "SELECT r.ID_REPUESTO, TO_CHAR(r.FECHA,'DD/MM/YYYY'), r.TIPO, r.DESCRIPCION, r.CANTIDAD, r.COSTO_UNITARIO, r.PROVEEDOR, r.NRO_FACTURA, " +
-                "r.GARANTIA_HASTA, r.OBSERVACIONES, r.IDSOPORTE, u.NOMBRE || ' ' || u.APELLIDOS " +
+                "r.GARANTIA_HASTA, r.OBSERVACIONES, r.IDSOPORTE, u.NOMBRE || ' ' || u.APELLIDOS, r.DEPARTAMENTO, ua.NOMBRE || ' ' || ua.APELLIDOS " +
                 "FROM INV_REPUESTO r LEFT JOIN USUARIO u ON u.IDUSUARIO = r.ID_USUARIO_REGISTRA " +
+                "LEFT JOIN USUARIO ua ON ua.IDUSUARIO = r.ID_USUARIO_ASIGNADO " +
                 "WHERE r.IDINVEQUIPO = ? AND r.ESTADO = 'A' ORDER BY r.FECHA DESC, r.ID_REPUESTO DESC")) {
             st.setInt(1, idEquipo);
             try (ResultSet rs = st.executeQuery()) {
@@ -44,7 +50,7 @@
                     Double costo = c == null ? null : rs.getDouble(6);
                     java.sql.Date g = rs.getDate(9);
                     filas.add(new Object[]{rs.getInt(1), rs.getString(2), rs.getString(3), rs.getString(4), rs.getInt(5), costo, rs.getString(7), rs.getString(8),
-                        g == null ? null : g.toLocalDate(), rs.getString(10), rs.getObject(11) == null ? null : rs.getInt(11), rs.getString(12)});
+                        g == null ? null : g.toLocalDate(), rs.getString(10), rs.getObject(11) == null ? null : rs.getInt(11), rs.getString(12), rs.getString(13), rs.getString(14)});
                     if (costo == null) sinCosto++; else total += costo * rs.getInt(5);
                 }
             }
@@ -61,7 +67,8 @@
         }
     } catch (Exception e) {
         e.printStackTrace();
-        error = String.valueOf(e.getMessage()).contains("ORA-00942") ? "Falta ejecutar el script 061 en la base de datos." : "No se pudo cargar el historial.";
+        String em = String.valueOf(e.getMessage());
+        error = (em.contains("ORA-00942") || em.contains("ORA-00904")) ? "Faltan scripts por ejecutar en la base de datos: 061 y 062 (repuestos de equipos)." : "No se pudo cargar el historial.";
     }
     if (error != null) { out.print("<p class='text-danger text-sm mb-0'>" + esc(error) + "</p>"); return; }
 %>
@@ -74,6 +81,20 @@
         <div class="text-xxs text-uppercase text-secondary font-weight-bold">Registros</div>
         <div class="h5 mb-0 font-weight-bolder"><%=filas.size()%></div>
     </div>
+    <div class="px-3 py-2 border-radius-lg bg-gray-100">
+        <div class="text-xxs text-uppercase text-secondary font-weight-bold">Valor de compra del equipo</div>
+        <div class="h5 mb-0 font-weight-bolder"><%= valorCompra == null ? "<span class='text-secondary text-sm'>sin registrar</span>" : money(valorCompra) %>
+            <% if (gestionar) { %><button type="button" class="btn btn-link btn-sm p-0 ms-1 rp-valor" data-equipo="<%=idEquipo%>" data-actual="<%= valorCompra == null ? "" : String.format(Locale.US, "%.2f", valorCompra) %>" title="Registrar o corregir el valor de compra"><i class="fas fa-pen"></i></button><% } %></div>
+    </div>
+    <% if (valorCompra != null && valorCompra > 0) {
+        double pct = total * 100.0 / valorCompra;
+        String cls = pct >= 50 ? "bg-gradient-danger" : (pct >= 30 ? "bg-gradient-warning" : "bg-gradient-success");
+        String msg = pct >= 50 ? "Evalúa reponer el equipo" : (pct >= 30 ? "Vigilar: el gasto ya es relevante" : "Gasto dentro de lo normal"); %>
+    <div class="px-3 py-2 border-radius-lg bg-gray-100">
+        <div class="text-xxs text-uppercase text-secondary font-weight-bold">Gastado vs. valor de compra</div>
+        <div class="h5 mb-0 font-weight-bolder"><%=String.format(Locale.US, "%.0f", pct)%>% <span class="badge badge-sm <%=cls%> align-middle"><%=msg%></span></div>
+    </div>
+    <% } %>
     <% if (sinCosto > 0) { %>
     <span class="badge bg-gradient-warning"><i class="fas fa-exclamation-triangle me-1"></i><%=sinCosto%> sin costo: completarlo para que el total sea real</span>
     <% } %>
@@ -107,7 +128,8 @@
                 <b><%=esc((String) f[3])%></b>
                 <% if (f[9] != null) { %><div class="text-secondary" style="white-space:pre-wrap"><i class="fas fa-wrench me-1"></i><%=esc((String) f[9])%></div><% } %>
                 <div class="text-xxs text-secondary mt-1">
-                    <%= f[11] != null ? "Registró " + esc((String) f[11]) : "" %>
+                    Cargado a <b><%=esc((String) f[12])%></b><%= f[13] != null ? " (" + esc((String) f[13]) + ")" : "" %>
+                    &middot; <%= f[11] != null ? "Registró " + esc((String) f[11]) : "" %>
                     <% if (idSop != null) { %> &middot; <a href="<%=ctx%>/Soportes/SOP_AtenderTicket.jsp?idSolicitud=<%=idSop%>">ticket #<%=idSop%></a><%= esteTicket ? " (este ticket)" : "" %><% } %>
                 </div>
             </td>

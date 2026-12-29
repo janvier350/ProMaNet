@@ -40,9 +40,18 @@ var Repuestos = (function () {
         $('rpTituloNuevo').textContent = estado.titulo;
         $('rpTicketInfo').style.display = estado.soporte ? '' : 'none';
         if (estado.soporte) $('rpTicketNum').textContent = '#' + estado.soporte;
-        $('rpError').style.display = 'none'; $('rpTotal').textContent = '';
+        $('rpError').style.display = 'none'; $('rpTotal').textContent = ''; fichaVisible();
         if (desdeLista) { var l = modal('modalRepuestos'); if (l) l.hide(); }
         var m = modal('modalRepuestoNuevo'); if (m) m.show();
+    }
+
+    // Para MEMORIA o DISCO se ofrece actualizar la ficha del equipo (RAM / HDD)
+    function fichaVisible() {
+        var t = $('rpTipo').value, w = $('rpFichaWrap'); if (!w) return;
+        w.style.display = (t === 'MEMORIA' || t === 'DISCO') ? '' : 'none';
+        $('rpFichaLabel').textContent = t === 'MEMORIA' ? 'Nueva RAM en la ficha del equipo (opcional)' : 'Nuevo disco en la ficha del equipo (opcional)';
+        $('rpFicha').placeholder = t === 'MEMORIA' ? 'Ej. 16 GB' : 'Ej. SSD 480 GB';
+        if (t !== 'MEMORIA' && t !== 'DISCO') $('rpFicha').value = '';
     }
 
     function recalcular() {
@@ -75,7 +84,7 @@ var Repuestos = (function () {
         var btn = $('rpGuardar'); btn.disabled = true; var txt = btn.innerHTML; btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Guardando...';
         $('rpError').style.display = 'none';
         var fd = new FormData();
-        ['idEquipo', 'idSoporte', 'fecha', 'tipo', 'descripcion', 'cantidad', 'costo', 'proveedor', 'factura', 'garantia', 'observaciones'].forEach(function (n) { fd.append(n, f.elements[n].value); });
+        ['idEquipo', 'idSoporte', 'fecha', 'tipo', 'descripcion', 'cantidad', 'costo', 'proveedor', 'factura', 'garantia', 'observaciones', 'departamento', 'fichaNueva'].forEach(function (n) { fd.append(n, f.elements[n].value); });
         var tareas = [];
         [['fotoRepuesto', 'rpFotosRep'], ['fotoFactura', 'rpFotosFac']].forEach(function (p) {
             Array.prototype.forEach.call($(p[1]).files, function (file, i) {
@@ -105,6 +114,7 @@ var Repuestos = (function () {
         cfg.ctx = o.ctx || ''; cfg.gestionar = !!o.gestionar; if (o.alGuardar) estado.alGuardar = o.alGuardar;
         if ($('rpForm')) {
             $('rpForm').addEventListener('submit', guardar);
+            $('rpTipo').addEventListener('change', fichaVisible);
             $('rpCantidad').addEventListener('input', recalcular); $('rpCosto').addEventListener('input', recalcular);
             $('rpBtnNuevo').addEventListener('click', function () { nuevo(estado.equipo, estado.titulo, estado.soporte, true); });
             $('modalRepuestoNuevo').addEventListener('hidden.bs.modal', function () { if (estado.volverALista && !estado.alGuardar) abrir(estado.equipo, estado.titulo, estado.soporte); });
@@ -116,6 +126,13 @@ var Repuestos = (function () {
             b = t.closest('.rp-foto'); if (b) { e.preventDefault(); verFoto(b.getAttribute('data-full')); return; }
             b = t.closest('.rp-del');
             if (b) { if (confirm('¿Anular este registro de repuesto? Dejará de contar en el total gastado.')) post('ELIMINAR', b.getAttribute('data-id')).then(function (j) { if (j.ok) { cargarLista(); if (estado.alGuardar) estado.alGuardar(); } else alert(j.error || 'No se pudo anular.'); }); return; }
+            b = t.closest('.rp-valor');
+            if (b) {
+                var vv = prompt('Valor de compra del equipo en dólares (déjalo vacío para borrarlo):', b.getAttribute('data-actual') || '');
+                if (vv === null) return;
+                post('VALOR_EQUIPO', b.getAttribute('data-equipo'), { valor: vv }).then(function (j) { if (j.ok) { cargarLista(); if (estado.alGuardar) estado.alGuardar(); } else alert(j.error || 'No se pudo guardar el valor.'); });
+                return;
+            }
             b = t.closest('.rp-costo');
             if (b) {
                 var v = prompt('Costo UNITARIO del repuesto en dólares (ej. 45.50):', b.getAttribute('data-actual') || '');
